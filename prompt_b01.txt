@@ -1,0 +1,71 @@
+You are designing a curated Question Bank for training and evaluating a Socratic AI tutor.
+
+Generate exactly 8 high-quality tutoring questions — one for each assigned slot below.
+
+## ASSIGNED SLOTS
+1. id: "chem_b01_01" | domain: "chemistry" | topic: "CBSE 9-12 - Organic effects (inductive, resonance, hyperconjugation)"
+2. id: "civ_b01_01" | domain: "civics" | topic: "CBSE 9-10 - Power sharing (Belgium vs Sri Lanka case studies)"
+3. id: "geo_b01_01" | domain: "geography" | topic: "CBSE 9-10 - Natural vegetation and climate-biome relationships"
+4. id: "phy_b01_01" | domain: "physics" | topic: "CBSE 9-12 - Photoelectric effect and wave-particle duality"
+5. id: "mat_b01_01" | domain: "mental_ability" | topic: "Pattern & Constraints - Calendars (odd-day reasoning)"
+6. id: "math_b01_01" | domain: "mathematics" | topic: "CBSE 9-12 - Conditional probability and Bayes' theorem"
+7. id: "cs_b01_01" | domain: "computer_science" | topic: "Architecture - Binary, two's complement, and Boolean logic"
+8. id: "hist_b01_01" | domain: "history" | topic: "CBSE 9-10 - The Age of Industrialisation (Britain and colonial India)"
+
+---
+
+## QUESTION DESIGN RULES
+
+1. **Socratic Suitability (Crucial):**
+   - Every question must require genuine multi-step reasoning, causal explanation, or resolving a conceptual tension — NEVER pure rote memorization (e.g., avoid "Define X", "State formula Y", or "In which year did Z happen?").
+   - A good student should be able to engage with it through 3 to 5 logical reasoning checkpoints (`key_steps`).
+   - Every question must have a realistic, non-trivial `common_misconception` that a typical student actually falls for (never comically dumb errors).
+
+2. **Text-Only Format:**
+   - Every question must be 100% self-contained in plain text. Do NOT rely on diagrams, images, graphs, or visual/spatial puzzles.
+   - Keep numbers and constraints clean enough to work through in a text chat without tedious calculator grinding.
+
+3. **Academic & Factual Accuracy:**
+   - Double-check every calculation, formula, sign, unit, code trace, chemical balance, historical cause-effect link, and logical deduction before writing the final JSON.
+   - For CBSE topics, stay accurate to standard NCERT/CBSE syllabus concepts.
+   - For Mental Ability, never use arbitrary "guess the obscure trick" number series — every step must be logically deducible.
+
+4. **`supports_transfer_example` Rules:**
+   - Set `"supports_transfer_example": true` when the underlying principle cleanly transfers to a compact new mini-problem (different numbers, constraints, or analogous scenario — typical for CS, Math, Physics, Chemistry, Mental Ability, and principle-based Geography/Civics).
+     - When `true`, provide `"transfer_example"`: ONE concise 1-2 sentence micro-problem solvable in 1-2 student turns (NOT a long multi-part exam question), and `"transfer_answer"`: its verified concise answer.
+   - Set `"supports_transfer_example": false` when the question is about a specific historical event, constitutional provision, or unique factual case where inventing an isomorphic example would feel forced.
+     - When `false`, set BOTH `"transfer_example"` and `"transfer_answer"` to `null`.
+
+---
+
+## OUTPUT FORMAT — return ONLY a valid JSON array, nothing else
+
+Use the exact `id`, `domain`, and `topic` from each assigned slot. Do not include commentary before or after the JSON array.
+
+[
+  {
+    "id": "<exact assigned id>",
+    "domain": "<exact assigned domain>",
+    "topic": "<exact assigned topic>",
+    "supports_transfer_example": true,
+    "question": "<clear, self-contained problem statement>",
+    "core_principle": "<1-2 sentence general rule or underlying principle the student should eventually articulate>",
+    "key_steps": [
+      "<step 1: first logical checkpoint>",
+      "<step 2: second logical checkpoint>",
+      "<step 3: third logical checkpoint>",
+      "<step 4: final reasoning checkpoint leading to the answer>"
+    ],
+    "common_misconception": "<realistic mistake or flawed intuition a student commonly brings to this problem>",
+    "final_answer": "<concise, verified final answer>",
+    "transfer_example": "<1-2 sentence compact transfer micro-problem, or null if supports_transfer_example is false>",
+    "transfer_answer": "<concise verified answer to transfer_example, or null if supports_transfer_example is false>"
+  }
+]
+
+## FINAL VERIFICATION BEFORE OUTPUT
+- Exactly 8 objects in the JSON array, matching the assigned ids, domains, and topics in order.
+- Every `key_steps` array has 3 to 5 ordered, concrete checkpoints.
+- All math, physics, chemistry, CS traces, and logic deductions have been re-solved and verified error-free.
+- If `supports_transfer_example` is `true`, both `transfer_example` and `transfer_answer` are non-null and verified; if `false`, both are `null`.
+- Valid JSON only — starts with `[` and ends with `]`.

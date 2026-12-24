@@ -1,40 +1,137 @@
 import json
+import re
+import tempfile
 import unittest
-from unittest.mock import patch
+from pathlib import Path
 
 from src.prompt_generator import DatasetPromptGenerator
 
 
+SAMPLE_QUESTION_WITH_TRANSFER = {
+    "id": "math_b01_01",
+    "domain": "mathematics",
+    "topic": "CBSE 9-12 - Quadratic equations and nature of roots",
+    "supports_transfer_example": True,
+    "question": "For what values of k does x^2 + kx + 9 = 0 have equal roots?",
+    "core_principle": "A quadratic ax^2 + bx + c = 0 has equal real roots when its discriminant b^2 - 4ac equals zero.",
+    "key_steps": [
+        "Identify a = 1, b = k, c = 9.",
+        "Set the discriminant b^2 - 4ac = 0.",
+        "Solve k^2 - 36 = 0 to get k = 6 or k = -6.",
+    ],
+    "common_misconception": "Forgetting the negative root and reporting only k = 6.",
+    "final_answer": "k = 6 or k = -6",
+    "transfer_example": "For what values of k does x^2 + kx + 16 = 0 have equal roots?",
+    "transfer_answer": "k = 8 or k = -8",
+}
+
+SAMPLE_QUESTION_NO_TRANSFER = {
+    "id": "hist_b01_01",
+    "domain": "history",
+    "topic": "CBSE 9-10 - The French Revolution (causes, Estates system, aftermath)",
+    "supports_transfer_example": False,
+    "question": "Why did the Third Estate break away to form the National Assembly?",
+    "core_principle": "Structural inequality in representation drives marginalized majorities to reject existing institutions.",
+    "key_steps": [
+        "Explain voting by Estate rather than by head.",
+        "Connect the tax burden on the Third Estate to lack of political voice.",
+        "Link the deadlock at the Estates-General to forming the National Assembly.",
+    ],
+    "common_misconception": "Assuming the Third Estate was made up exclusively of poor peasants.",
+    "final_answer": "They outnumbered the other estates yet could always be outvoted 2-to-1 under voting by Estate.",
+    "transfer_example": None,
+    "transfer_answer": None,
+}
+
+
 class DatasetPromptGeneratorTests(unittest.TestCase):
-    def test_prompt_and_json_share_selected_metadata(self):
-        with patch(
-            "src.prompt_generator.random.choice",
-            side_effect=lambda options: options[0],
-        ):
-            prompt, record_json = DatasetPromptGenerator().generate_prompt()
+    def test_build_renders_all_placeholders_and_metadata(self):
+        generator = DatasetPromptGenerator(seed=42)
+        result = generator.build(SAMPLE_QUESTION_WITH_TRANSFER)
 
-        record = json.loads(record_json)
+        prompt = result["prompt"]
+        metadata = result["metadata"]
 
-        self.assertEqual(
-            record["config"],
+        # No template placeholders should remain unreplaced.
+        self.assertIsNone(re.search(r"<<[A-Z_]+>>", prompt))
+
+        self.assertEqual(metadata["question_id"], SAMPLE_QUESTION_WITH_TRANSFER["id"])
+        self.assertEqual(metadata["domain"], SAMPLE_QUESTION_WITH_TRANSFER["domain"])
+        self.assertEqual(metadata["topic"], SAMPLE_QUESTION_WITH_TRANSFER["topic"])
+        self.assertIn(metadata["tutor_persona"], {"low_socratic", "med_socratic", "high_socratic"})
+        self.assertIn(
+            metadata["student_persona"],
             {
-                "socratic_level": "low",
-                "student_level": "beginner",
-                "hint_frequency": "low",
-                "mistake_frequency": "low",
-                "verbosity": "low",
-                "difficulty": "easy",
+                "quick_learner",
+                "misconception_holder",
+                "careless_executor",
+                "struggling_learner",
+                "shortcut_seeker",
             },
         )
-        self.assertEqual(record["domain"], "quantitative_aptitude")
-        self.assertEqual(record["topic"], "Number series")
-        self.assertEqual(record["problem"], "")
-        self.assertEqual(record["conversation"], [])
+        self.assertIn(metadata["test_student"], {"none", "clean_pass", "one_repair"})
 
-        for name, value in record["config"].items():
-            self.assertIn(f"{name}: {value}", prompt)
-        self.assertIn(f"domain: {record['domain']}", prompt)
-        self.assertIn(f"topic: {record['topic']}", prompt)
+        self.assertIn(SAMPLE_QUESTION_WITH_TRANSFER["question"], prompt)
+        self.assertIn(SAMPLE_QUESTION_WITH_TRANSFER["core_principle"], prompt)
+        self.assertIn(SAMPLE_QUESTION_WITH_TRANSFER["common_misconception"], prompt)
+        self.assertIn(SAMPLE_QUESTION_WITH_TRANSFER["final_answer"], prompt)
+        for idx, step in enumerate(SAMPLE_QUESTION_WITH_TRANSFER["key_steps"], start=1):
+            self.assertIn(f"  {idx}. {step}", prompt)
+
+    def test_forces_test_student_none_when_no_transfer_example(self):
+        generator = DatasetPromptGenerator(seed=0)
+        for _ in range(30):
+            result = generator.build(SAMPLE_QUESTION_NO_TRANSFER)
+            self.assertEqual(result["metadata"]["test_student"], "none")
+            self.assertIn("N/A (do NOT pose a transfer example)", result["prompt"])
+
+    def test_high_socratic_never_gets_none_when_transfer_supported(self):
+        generator = DatasetPromptGenerator(seed=123)
+        seen_high = False
+        for _ in range(60):
+            result = generator.build(SAMPLE_QUESTION_WITH_TRANSFER)
+            if result["metadata"]["tutor_persona"] == "high_socratic":
+                seen_high = True
+                self.assertNotEqual(result["metadata"]["test_student"], "none")
+                self.assertIn(SAMPLE_QUESTION_WITH_TRANSFER["transfer_example"], result["prompt"])
+                self.assertIn(SAMPLE_QUESTION_WITH_TRANSFER["transfer_answer"], result["prompt"])
+        self.assertTrue(seen_high)
+
+    def test_forces_none_when_transfer_answer_missing(self):
+        question = dict(SAMPLE_QUESTION_WITH_TRANSFER, transfer_answer=None)
+        generator = DatasetPromptGenerator(seed=7)
+        result = generator.build(question)
+        self.assertEqual(result["metadata"]["test_student"], "none")
+        self.assertIn("N/A (do NOT pose a transfer example)", result["prompt"])
+
+    def test_seed_produces_reproducible_output(self):
+        first = DatasetPromptGenerator(seed=99).build(SAMPLE_QUESTION_WITH_TRANSFER)
+        second = DatasetPromptGenerator(seed=99).build(SAMPLE_QUESTION_WITH_TRANSFER)
+        self.assertEqual(first, second)
+
+    def test_build_randomly_selects_from_question_bank(self):
+        bank = [SAMPLE_QUESTION_WITH_TRANSFER, SAMPLE_QUESTION_NO_TRANSFER]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bank_path = Path(tmpdir) / "question_bank.json"
+            bank_path.write_text(json.dumps(bank), encoding="utf-8")
+
+            seen_ids = set()
+            gen = DatasetPromptGenerator(question_bank_path=str(bank_path), seed=42)
+            for _ in range(20):
+                result = gen.build()
+                seen_ids.add(result["metadata"]["question_id"])
+            self.assertEqual(seen_ids, {"math_b01_01", "hist_b01_01"})
+
+            first = DatasetPromptGenerator(question_bank_path=str(bank_path), seed=7).build()
+            second = DatasetPromptGenerator(question_bank_path=str(bank_path), seed=7).build()
+            self.assertEqual(first, second)
+
+    def test_empty_question_bank_raises_value_error(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bank_path = Path(tmpdir) / "question_bank.json"
+            bank_path.write_text("", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                DatasetPromptGenerator(question_bank_path=str(bank_path)).build()
 
 
 if __name__ == "__main__":
