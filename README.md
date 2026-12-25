@@ -22,7 +22,8 @@ Data_generation_pipeline/
 │   ├── count_convos.py         # Count conversation totals per folder
 │   ├── data_distribution.py    # Compute dataset distribution statistics
 │   └── generate_distribution_graphs.py # Generate publication figures
-├── dataset_generation_prompt.md # Conversation-generation prompt template
+├── dataset_prompt_new.md       # Conversation-generation prompt template
+├── question_bank.json          # Curated problem bank with reference answers
 ├── data/                       # Generated conversations and logs
 ├── tests/                      # Automated unit test suite
 ├── requirements.txt            # Python package dependencies
@@ -180,24 +181,24 @@ copying it.
 
 ## Dataset format and validation rules
 
-The prompt generator randomly selects a domain, topic, and conversation
-parameters for each attempt from `dataset_generation_prompt.md`. A valid record
-contains:
+The prompt generator randomly selects a question from `question_bank.json` and
+samples conversation parameters from `dataset_prompt_new.md`. A valid saved
+record contains:
 
-- `config`: the selected Socratic, student, hint, mistake, verbosity, and
-  difficulty settings
-- `domain`, `topic`, and `problem`
-- `conversation`: 12-18 alternating student and tutor turns
+- `question_id`, `domain`, `topic`, and `problem`
+- `tutor_persona` (`low_socratic`, `med_socratic`, `high_socratic` — weighted 20% / 20% / 60%)
+- `student_persona` (`quick_learner`, `misconception_holder`, `careless_executor`, `struggling_learner`, `shortcut_seeker`)
+- `test_student` (`none`, `clean_pass`, `one_repair`)
+- `conversation`: at least 12 alternating student and tutor turns
 
 ### Strict Acceptance Checks
-Every generated payload is validated against strict structural rules before saving:
-1. **Turn Count**: Total turns must be an even number between 12 and 18.
-2. **Turn Alternation**: Speaker must strictly alternate between `student` and `tutor` starting with `student`.
-3. **Turn Numbering**: Turn numbers must sequentially match the turn index `1 .. N` with no skips or duplicates.
-4. **Tutor Tags**: Every tutor turn must contain non-empty `reasoning`, a valid `state` (`Diagnosis`, `Support`, `Synthesis`, `Closing`), and `response`.
-5. **Pedagogical Ending Sequence**:
-   - The tutor turn before the final student explanation (`conversation[-3]`) must be in the `Synthesis` state.
-   - The final student turn (`conversation[-2]`) must provide their synthesis explanation.
+Every generated payload (`{"conversation": [...]}`) is validated against strict structural rules before saving:
+1. **Minimum Turn Count**: At least 12 turns total (no upper cap).
+2. **Turn Alternation**: Speaker must strictly alternate between `student` and `tutor` starting with `student` and ending with `tutor` (enforcing an even turn count).
+3. **Student Turns**: Every student turn must contain non-empty `text`.
+4. **Tutor Turns**: Every tutor turn must contain non-empty `reasoning`, a valid `state` (`Diagnosis`, `Support`, `Synthesis`, `Closing`), and non-empty `response`, and `Closing` may appear only on the final turn.
+5. **Required States**:
+   - At least one tutor turn anywhere in the conversation must be in the `Synthesis` state.
    - The final tutor turn (`conversation[-1]`) must be in the `Closing` state.
 
 Malformed or non-conforming responses are rejected, categorized in logs, and saved under `data/rejected_responses/`.

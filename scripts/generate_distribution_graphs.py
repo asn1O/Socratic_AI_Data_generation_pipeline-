@@ -37,11 +37,46 @@ plt.rcParams.update({
 
 # Color Constants
 COLORS_3CAT = ["#3B82F6", "#F59E0B", "#EF4444"]
+COLORS_5CAT = ["#3B82F6", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6"]
 PROVIDER_COLORS = {
     "Google": "#4285F4",
     "NVIDIA": "#76B900",
     "OpenRouter": "#8B5CF6"
 }
+
+PARAM_SPECS = [
+    (
+        "tutor_persona",
+        "Tutor Persona",
+        ["low_socratic", "med_socratic", "high_socratic"],
+        COLORS_3CAT,
+        [20.0, 20.0, 60.0],
+    ),
+    (
+        "student_persona",
+        "Student Persona",
+        [
+            "quick_learner",
+            "misconception_holder",
+            "careless_executor",
+            "struggling_learner",
+            "shortcut_seeker",
+        ],
+        COLORS_5CAT,
+        [20.0] * 5,
+    ),
+    (
+        "test_student",
+        "Test Student Mode",
+        ["none", "clean_pass", "one_repair"],
+        COLORS_3CAT,
+        None,
+    ),
+]
+
+
+def _human_label(raw: str) -> str:
+    return raw.replace("_", " ").title()
 
 def parse_log_file(log_path: Path):
     text = log_path.read_text(encoding="utf-8")
@@ -134,104 +169,133 @@ def parse_log_file(log_path: Path):
 
 def clean_domain_label(raw: str) -> str:
     mapping = {
-        "economics_and_finance": "Economics & Finance",
-        "statistics_and_data": "Statistics & Data",
+        "computer_science": "Computer Science",
+        "mathematics": "Mathematics",
         "physics": "Physics",
-        "quantitative_aptitude": "Quantitative Aptitude",
         "chemistry": "Chemistry",
-        "logic_and_puzzles": "Logic & Puzzles",
-        "ethics_and_critical_thinking": "Ethics & Critical Thinking",
-        "biology": "Biology",
-        "computer_science_light": "Computer Science (Light)",
-        "history_and_social_studies": "History & Social Studies",
-        "language_and_grammar": "Language & Grammar",
-        "everyday_reasoning": "Everyday Reasoning",
+        "history": "History",
+        "civics": "Civics",
+        "geography": "Geography",
+        "mental_ability": "Mental Ability",
     }
     return mapping.get(raw, raw.replace("_", " ").title())
 
 
 def plot_fig1_config_parameters(total_convs, params_data, out_path: Path):
-    """Plot 2x3 grid of config parameter distributions showing balanced 3-way split."""
-    fig, axes = plt.subplots(2, 3, figsize=(15, 9), dpi=300)
-    fig.suptitle(f"Dataset Uniformity Across 6 Socratic Configuration Parameters (N = {total_convs:,})", 
-                 fontsize=16, fontweight="bold", y=0.98)
+    """Plot 1x3 grid of the 3 v2 configuration parameter distributions."""
+    fig, axes = plt.subplots(1, 3, figsize=(17, 6), dpi=300)
+    fig.suptitle(
+        f"Dataset Distribution Across 3 Tutoring Configuration Parameters (N = {total_convs:,})",
+        fontsize=15,
+        fontweight="bold",
+        y=0.98,
+    )
 
-    param_meta = [
-        ("socratic_level", "Socratic Level", ["low", "medium", "high"]),
-        ("student_level", "Student Level", ["beginner", "intermediate", "advanced"]),
-        ("hint_frequency", "Hint Frequency", ["low", "medium", "high"]),
-        ("mistake_frequency", "Mistake Frequency", ["low", "medium", "high"]),
-        ("verbosity", "Verbosity", ["low", "medium", "high"]),
-        ("difficulty", "Problem Difficulty", ["easy", "medium", "hard"]),
-    ]
+    for idx, (pname, title, order, colors, targets) in enumerate(PARAM_SPECS):
+        ax = axes[idx]
+        data = params_data.get(pname, {}).get("overall", {})
 
-    for idx, (pname, title, order) in enumerate(param_meta):
-        ax = axes[idx // 3, idx % 3]
-        data = params_data[pname]["overall"]
-        
         counts = [data.get(cat, {}).get("count", 0) for cat in order]
         pcts = [data.get(cat, {}).get("pct", 0.0) for cat in order]
-        labels = [cat.capitalize() for cat in order]
+        labels = [cat.replace("_", "\n").title() for cat in order]
 
-        bars = ax.bar(labels, pcts, color=COLORS_3CAT, width=0.55, edgecolor="none", zorder=3)
-        
-        # Add baseline expected 33.3% line
-        ax.axhline(33.33, color="#64748B", linestyle="--", linewidth=1.2, zorder=4, label="Target (33.3%)")
-        
-        # Clean white labels inside the bar
+        bars = ax.bar(labels, pcts, color=colors, width=0.6, edgecolor="none", zorder=3)
+
+        if targets is not None:
+            ax.plot(
+                range(len(order)),
+                targets,
+                color="#334155",
+                linestyle="--",
+                marker="_",
+                markersize=14,
+                linewidth=1.1,
+                zorder=4,
+                label="Target weight",
+            )
+            ax.legend(loc="upper right", frameon=True, fontsize=8.5)
+
+        max_val = max(pcts + (targets or [0.0]) + [10.0])
+        ax.set_ylim(0, max_val * 1.28)
+
         for bar, count, pct in zip(bars, counts, pcts):
             yval = bar.get_height()
-            ax.text(bar.get_x() + bar.get_width() / 2.0, yval - 5.5,
-                    f"{pct:.1f}%\n({count:,})",
-                    ha="center", va="center", fontsize=10, fontweight="bold", color="white", zorder=5)
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                yval + max_val * 0.03,
+                f"{pct:.1f}%\n({count:,})",
+                ha="center",
+                va="bottom",
+                fontsize=9,
+                fontweight="bold",
+                color="#1E293B",
+                zorder=5,
+            )
 
         ax.set_title(title, fontsize=12, pad=10)
-        ax.set_ylim(0, 44)
-        ax.set_ylabel("Share (%)" if idx % 3 == 0 else "")
+        ax.set_ylabel("Share (%)" if idx == 0 else "")
+        ax.tick_params(axis="x", labelsize=8.5)
         ax.yaxis.set_major_formatter(ticker.PercentFormatter(xmax=100, decimals=0))
         ax.grid(axis="y", linestyle=":", alpha=0.6, zorder=1)
-        if idx == 0:
-            ax.legend(loc="upper left", frameon=True, fontsize=8.5)
 
-    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    plt.tight_layout(rect=[0, 0, 1, 0.93])
     plt.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close()
     print(f"Saved: {out_path}")
 
 
 def plot_fig2_domain_distribution(total_convs, overall_domains, out_path: Path):
-    """Plot horizontal bar chart of the 12 domains showing high balance."""
+    """Plot horizontal bar chart of domain counts."""
     sorted_domains = sorted(overall_domains.items(), key=lambda x: x[1]["count"], reverse=True)
     labels = [clean_domain_label(k) for k, v in sorted_domains]
     counts = [v["count"] for k, v in sorted_domains]
     pcts = [v["pct"] for k, v in sorted_domains]
+    n_domains = max(len(labels), 1)
 
     fig, ax = plt.subplots(figsize=(12, 7.5), dpi=300)
-    
-    cmap = sns.color_palette("Blues_r", n_colors=len(labels) + 4)
-    colors = cmap[:len(labels)]
+
+    cmap = sns.color_palette("Blues_r", n_colors=n_domains + 4)
+    colors = cmap[:n_domains]
 
     y_pos = np.arange(len(labels))
     bars = ax.barh(y_pos, counts, align="center", color=colors, height=0.68, edgecolor="none", zorder=3)
-    
-    target_count = total_convs / 12.0
-    ax.axvline(target_count, color="#DC2626", linestyle="--", linewidth=1.5, zorder=4,
-               label=f"Ideal Uniform Target ({target_count:.1f} convs / 8.33%)")
 
+    target_count = total_convs / n_domains
+    target_pct = 100.0 / n_domains
+    ax.axvline(
+        target_count,
+        color="#DC2626",
+        linestyle="--",
+        linewidth=1.5,
+        zorder=4,
+        label=f"Ideal Uniform Target ({target_count:.1f} convs / {target_pct:.1f}%)",
+    )
+
+    max_count = max(counts + [target_count, 1.0])
     for bar, count, pct in zip(bars, counts, pcts):
         xval = bar.get_width()
-        ax.text(xval + 4, bar.get_y() + bar.get_height()/2.0,
-                f"{count:,}  ({pct:.1f}%)",
-                ha="left", va="center", fontsize=9.5, fontweight="bold", color="#1E293B")
+        ax.text(
+            xval + max_count * 0.015,
+            bar.get_y() + bar.get_height() / 2.0,
+            f"{count:,}  ({pct:.1f}%)",
+            ha="left",
+            va="center",
+            fontsize=9.5,
+            fontweight="bold",
+            color="#1E293B",
+        )
 
     ax.set_yticks(y_pos)
     ax.set_yticklabels(labels, fontsize=10.5)
     ax.invert_yaxis()
     ax.set_xlabel("Number of Conversations", labelpad=8)
-    ax.set_xlim(0, 370)
-    ax.set_title(f"Domain Distribution Across 12 Knowledge Disciplines (N = {total_convs:,})\n"
-                 "Demonstrating Highly Balanced Multi-Discipline Synthetic Coverage",
-                 pad=15, fontsize=13)
+    ax.set_xlim(0, max_count * 1.22)
+    ax.set_title(
+        f"Domain Distribution Across {n_domains} Knowledge Disciplines (N = {total_convs:,})\n"
+        "Demonstrating Multi-Discipline Synthetic Coverage",
+        pad=15,
+        fontsize=13,
+    )
     ax.grid(axis="x", linestyle=":", alpha=0.6, zorder=1)
     ax.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=10)
 
@@ -362,11 +426,9 @@ def plot_fig5_domain_model_heatmap(folder_domains, folders_summary, out_path: Pa
     significant_folders = [f for f, d in folders_summary.items() if d["total"] >= 50]
     significant_folders.sort(key=lambda f: folders_summary[f]["total"], reverse=True)
 
-    domains_list = [
-        "economics_and_finance", "statistics_and_data", "physics", "quantitative_aptitude",
-        "chemistry", "logic_and_puzzles", "ethics_and_critical_thinking", "biology",
-        "computer_science_light", "history_and_social_studies", "language_and_grammar", "everyday_reasoning"
-    ]
+    domains_list = sorted(
+        {d for f in significant_folders for d in folder_domains[f]["domains"].keys()}
+    )
     domain_display = [clean_domain_label(d) for d in domains_list]
     model_display = [folders_summary[f]["model_name"] for f in significant_folders]
 
@@ -406,22 +468,20 @@ def plot_fig5_domain_model_heatmap(folder_domains, folders_summary, out_path: Pa
 
 
 def plot_fig6_config_stability_by_model(params_data, folders_summary, out_path: Path):
-    """Plot stacked 100% bar charts demonstrating uniform parameter sampling across top models."""
+    """Plot stacked 100% bar charts demonstrating parameter distribution across top models."""
     significant_folders = [f for f, d in folders_summary.items() if d["total"] >= 100]
     significant_folders.sort(key=lambda f: folders_summary[f]["total"], reverse=True)
     model_names = [folders_summary[f]["model_name"] for f in significant_folders]
 
     fig, axes = plt.subplots(1, 3, figsize=(18, 6.5), dpi=300)
-    fig.suptitle("Sampling Stability Across Top Models for Core Configuration Parameters",
-                 fontsize=15, fontweight="bold", y=0.98)
+    fig.suptitle(
+        "Sampling Stability Across Top Models for Tutoring Configuration Parameters",
+        fontsize=15,
+        fontweight="bold",
+        y=0.98,
+    )
 
-    configs_to_plot = [
-        ("socratic_level", "Socratic Level", ["low", "medium", "high"]),
-        ("student_level", "Student Level", ["beginner", "intermediate", "advanced"]),
-        ("difficulty", "Problem Difficulty", ["easy", "medium", "hard"])
-    ]
-
-    for ax_idx, (pname, ptitle, levels) in enumerate(configs_to_plot):
+    for ax_idx, (pname, ptitle, levels, colors, _) in enumerate(PARAM_SPECS):
         ax = axes[ax_idx]
         y_pos = np.arange(len(model_names))
         left_acc = np.zeros(len(model_names))
@@ -429,17 +489,22 @@ def plot_fig6_config_stability_by_model(params_data, folders_summary, out_path: 
         for l_idx, level in enumerate(levels):
             pct_vals = []
             for f in significant_folders:
-                fdata = params_data[pname]["folders"][f]
+                fdata = params_data.get(pname, {}).get("folders", {}).get(f, {"values": {}})
                 pct = fdata["values"].get(level, {}).get("pct", 0.0)
                 pct_vals.append(pct)
             pct_vals = np.array(pct_vals)
 
-            ax.barh(y_pos, pct_vals, left=left_acc, height=0.6,
-                    label=level.capitalize(), color=COLORS_3CAT[l_idx], edgecolor="white", zorder=3)
+            ax.barh(
+                y_pos,
+                pct_vals,
+                left=left_acc,
+                height=0.6,
+                label=_human_label(level),
+                color=colors[l_idx],
+                edgecolor="white",
+                zorder=3,
+            )
             left_acc += pct_vals
-
-        ax.axvline(33.33, color="black", linestyle=":", linewidth=1, alpha=0.5, zorder=4)
-        ax.axvline(66.67, color="black", linestyle=":", linewidth=1, alpha=0.5, zorder=4)
 
         ax.set_yticks(y_pos)
         if ax_idx == 0:
@@ -451,10 +516,11 @@ def plot_fig6_config_stability_by_model(params_data, folders_summary, out_path: 
         ax.set_xlabel("Proportion (%)")
         ax.xaxis.set_major_formatter(ticker.PercentFormatter())
         ax.set_title(ptitle, pad=10, fontsize=12)
-        ax.legend(loc="lower center", bbox_to_anchor=(0.5, -0.22), ncol=3, frameon=True, fontsize=9.5)
+        ncol = 3 if len(levels) == 3 else 2
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=ncol, frameon=True, fontsize=8.5)
         ax.grid(axis="x", linestyle=":", alpha=0.6, zorder=1)
 
-    plt.tight_layout(rect=[0, 0.05, 1, 0.94])
+    plt.tight_layout(rect=[0, 0.08, 1, 0.94])
     plt.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close()
     print(f"Saved: {out_path}")
@@ -498,60 +564,72 @@ def plot_fig7_executive_summary_dashboard(total_convs, params_data, overall_doma
               fontsize=11.5, fontweight="bold", color="#0F172A")
     ax_a.set_title("A. Generation Share by Model Platform", fontsize=12, pad=10)
 
-    # PANEL B: 12 Domain Distribution
+    # PANEL B: Domain Distribution
     ax_b = fig.add_subplot(gs[0, 1])
     sorted_domains = sorted(overall_domains.items(), key=lambda x: x[1]["count"], reverse=True)
     d_names = [clean_domain_label(k) for k, v in sorted_domains]
     d_counts = [v["count"] for k, v in sorted_domains]
+    n_domains = max(len(d_names), 1)
     y_pos = np.arange(len(d_names))
-    cmap = sns.color_palette("mako", n_colors=len(d_names))
+    cmap = sns.color_palette("mako", n_colors=n_domains)
     bars = ax_b.barh(y_pos, d_counts, color=cmap, height=0.68, edgecolor="none", zorder=3)
-    target_count = total_convs / 12.0
+    target_count = total_convs / n_domains
     ax_b.axvline(target_count, color="#DC2626", linestyle="--", linewidth=1.2, zorder=4,
                  label=f"Ideal Target ({target_count:.1f})")
+    max_d = max(d_counts + [target_count, 1.0])
     for bar, count in zip(bars, d_counts):
         pct = (count / total_convs) * 100
-        ax_b.text(bar.get_width() + 4, bar.get_y() + bar.get_height()/2.0,
+        ax_b.text(bar.get_width() + max_d * 0.015, bar.get_y() + bar.get_height()/2.0,
                   f"{count} ({pct:.1f}%)", ha="left", va="center", fontsize=8.5, fontweight="bold")
     ax_b.set_yticks(y_pos)
     ax_b.set_yticklabels(d_names, fontsize=8.5)
     ax_b.invert_yaxis()
-    ax_b.set_xlim(0, 370)
+    ax_b.set_xlim(0, max_d * 1.24)
     ax_b.set_xlabel("Number of Conversations", fontsize=9.5)
-    ax_b.set_title("B. Domain Distribution (12 Balanced Academic Fields)", fontsize=12, pad=10)
+    ax_b.set_title(f"B. Domain Distribution ({n_domains} Academic Fields)", fontsize=12, pad=10)
     ax_b.legend(loc="lower right", frameon=True, fontsize=8.5)
     ax_b.grid(axis="x", linestyle=":", alpha=0.6, zorder=1)
 
-    # PANEL C: 6 Configuration Parameters
+    # PANEL C: 3 Tutoring Configuration Parameters (100% stacked horizontal bars)
     ax_c = fig.add_subplot(gs[1, 0])
-    configs = [
-        ("socratic_level", "Socratic"),
-        ("student_level", "Student Lvl"),
-        ("hint_frequency", "Hint Freq"),
-        ("mistake_frequency", "Mistake Freq"),
-        ("verbosity", "Verbosity"),
-        ("difficulty", "Difficulty")
-    ]
-    x_indices = np.arange(len(configs))
-    bar_w = 0.25
-    for c_idx, label in enumerate(["Low / Beg / Easy", "Medium / Inter", "High / Adv / Hard"]):
-        pct_list = []
-        for pname, _ in configs:
-            keys = list(params_data[pname]["overall"].keys())
-            pct = params_data[pname]["overall"][keys[c_idx]]["pct"]
-            pct_list.append(pct)
-        ax_c.bar(x_indices + (c_idx - 1)*bar_w, pct_list, width=bar_w,
-                 color=COLORS_3CAT[c_idx], label=label, edgecolor="none", zorder=3)
-    
-    ax_c.axhline(33.33, color="#64748B", linestyle="--", linewidth=1.2, zorder=4, label="Ideal 33.3%")
-    ax_c.set_xticks(x_indices)
-    ax_c.set_xticklabels([c[1] for c in configs], fontsize=9)
-    ax_c.set_ylim(20, 45)
-    ax_c.set_ylabel("Parameter Share (%)", fontsize=9.5)
-    ax_c.yaxis.set_major_formatter(ticker.PercentFormatter())
-    ax_c.set_title("C. 6 Configuration Dimensions (High Sampling Uniformity)", fontsize=12, pad=10)
-    ax_c.legend(loc="upper right", frameon=True, fontsize=8, ncol=2)
-    ax_c.grid(axis="y", linestyle=":", alpha=0.6, zorder=1)
+    y_indices = np.arange(len(PARAM_SPECS))
+    for p_idx, (pname, _, levels, colors, _) in enumerate(PARAM_SPECS):
+        left_acc = 0.0
+        overall = params_data.get(pname, {}).get("overall", {})
+        for l_idx, level in enumerate(levels):
+            pct = overall.get(level, {}).get("pct", 0.0)
+            ax_c.barh(
+                p_idx,
+                pct,
+                left=left_acc,
+                height=0.55,
+                color=colors[l_idx],
+                edgecolor="white",
+                zorder=3,
+            )
+            if pct >= 10.0:
+                short = _human_label(level).replace(" ", "\n")
+                ax_c.text(
+                    left_acc + pct / 2.0,
+                    p_idx,
+                    f"{short}\n{pct:.0f}%",
+                    ha="center",
+                    va="center",
+                    fontsize=7.0,
+                    fontweight="bold",
+                    color="white",
+                    zorder=4,
+                )
+            left_acc += pct
+
+    ax_c.set_yticks(y_indices)
+    ax_c.set_yticklabels([p[1] for p in PARAM_SPECS], fontsize=9.5)
+    ax_c.invert_yaxis()
+    ax_c.set_xlim(0, 100)
+    ax_c.set_xlabel("Parameter Share (%)", fontsize=9.5)
+    ax_c.xaxis.set_major_formatter(ticker.PercentFormatter())
+    ax_c.set_title("C. 3 Configuration Dimensions (Persona & Transfer Mix)", fontsize=12, pad=10)
+    ax_c.grid(axis="x", linestyle=":", alpha=0.6, zorder=1)
 
     # PANEL D: Top 6 Contributing LLMs
     ax_d = fig.add_subplot(gs[1, 1])

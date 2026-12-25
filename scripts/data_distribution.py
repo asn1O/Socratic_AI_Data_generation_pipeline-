@@ -2,8 +2,7 @@
 """data_distribution.py.
 
 Analyzes dataset conversations and displays distribution statistics across:
-1. Config parameters (socratic_level, student_level, hint_frequency,
-   mistake_frequency, verbosity, difficulty)
+1. Config parameters (tutor_persona, student_persona, test_student)
 2. Domain parameter
 3. Topics under each domain (optional, shown with --show-topics flag)
 
@@ -48,12 +47,15 @@ def setup_logger(log_file: Path, append: bool = False) -> logging.Logger:
 
 # ── Configuration parameters & expected value ordering ─────────────────────────
 CONFIG_SPECS: dict[str, list[str]] = {
-    "socratic_level": ["low", "medium", "high"],
-    "student_level": ["beginner", "intermediate", "advanced"],
-    "hint_frequency": ["low", "medium", "high"],
-    "mistake_frequency": ["low", "medium", "high"],
-    "verbosity": ["low", "medium", "high"],
-    "difficulty": ["easy", "medium", "hard"],
+    "tutor_persona": ["low_socratic", "med_socratic", "high_socratic"],
+    "student_persona": [
+        "quick_learner",
+        "misconception_holder",
+        "careless_executor",
+        "struggling_learner",
+        "shortcut_seeker",
+    ],
+    "test_student": ["none", "clean_pass", "one_repair"],
 }
 
 
@@ -128,7 +130,7 @@ def format_config_lines(
     for folder in active_folders:
         counts = {cat: 0 for cat in categories}
         for rec in folder_records[folder]:
-            val = str(rec.get("config", {}).get(param_name, "")).strip().lower()
+            val = str(rec.get(param_name, "")).strip().lower()
             if val in counts:
                 counts[val] += 1
                 overall_counts[val] += 1
@@ -311,8 +313,7 @@ def generate_config_table(
 
         counts = {cat: 0 for cat in categories}
         for rec in records:
-            cfg = rec.get("config", {})
-            val = str(cfg.get(param_name, "")).strip().lower()
+            val = str(rec.get(param_name, "")).strip().lower()
             if val in counts:
                 counts[val] += 1
 
