@@ -1,5 +1,6 @@
 import json
 import random
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -9,7 +10,7 @@ DEFAULT_QUESTION_BANK_PATH = Path(__file__).resolve().parent.parent / "question_
 
 
 class DatasetPromptGenerator:
-    """Samples conflict-free v1 parameters and renders the conversation generation prompt."""
+    """Samples conflict-free v1 parameters and renders branch-clean conversation prompts."""
 
     PARAMETERS: Dict[str, List[Dict[str, str]]] = {
         "tutor_persona": [
@@ -24,18 +25,23 @@ class DatasetPromptGenerator:
                     "stuck, makes an error, or asks for the formula/method, the tutor "
                     "clarifies it cleanly and shows how to apply it."
                 ),
-                "state_definitions": (
-                    "- **Diagnosis** — Quickly check the student's familiarity or confirm "
-                    "whether the previous explanation clicked (e.g., \"Have you seen this "
-                    "rule before?\", \"Does that step make sense?\") before moving on.\n"
-                    "- **Support** — Clearly explain the relevant concept or current "
-                    "`key_step`, walk the student through how to apply it, or directly "
-                    "correct an error with a brief explanation.\n"
-                    "- **Synthesis** — After the problem is solved, clearly state and "
-                    "summarize the general `core_principle` for the student and check that "
-                    "it clicks. If `test_student` requires a transfer check, pose the "
-                    "provided `transfer_example` (and directly clarify any mistake before "
-                    "closing)."
+                "diagnosis_def": (
+                    "Quickly check the student's familiarity or confirm whether the "
+                    "previous explanation clicked (e.g., \"Have you seen this rule "
+                    "before?\", \"Does that step make sense?\") before moving on."
+                ),
+                "support_def": (
+                    "Clearly explain the relevant concept or current `key_step`, walk the "
+                    "student through how to apply it, or directly correct an error with a "
+                    "brief explanation."
+                ),
+                "synthesis_base_def": (
+                    "After the problem is solved, clearly state and summarize the general "
+                    "`core_principle` for the student and check that it clicks."
+                ),
+                "synthesis_transfer_addon": (
+                    " Then pose the provided `transfer_example` (and directly clarify any "
+                    "mistake before closing)."
                 ),
             },
             {
@@ -48,18 +54,24 @@ class DatasetPromptGenerator:
                     "Prioritizes smooth momentum — stepping in generously with concrete "
                     "hints or partial explanations whenever the student slows down."
                 ),
-                "state_definitions": (
-                    "- **Diagnosis** — Ask a brief check-in or moderately leading question "
-                    "to gauge where the student is, often pairing it with a helpful framing "
-                    "of what to look at next.\n"
-                    "- **Support** — Blend a brief explanation or partial setup with a "
-                    "concrete nudge so the student can carry out the remaining part of the "
-                    "current `key_step` smoothly.\n"
-                    "- **Synthesis** — After the problem is solved, prompt the student to "
-                    "summarize the general `core_principle` (offering a quick framing or "
-                    "hint if they hesitate). If `test_student` requires a transfer check, "
-                    "pose the provided `transfer_example` (giving a helpful nudge if they "
-                    "stumble)."
+                "diagnosis_def": (
+                    "Ask a brief check-in or moderately leading question to gauge where "
+                    "the student is, often pairing it with a helpful framing of what to "
+                    "look at next."
+                ),
+                "support_def": (
+                    "Blend a brief explanation or partial setup with a concrete nudge so "
+                    "the student can carry out the remaining part of the current "
+                    "`key_step` smoothly."
+                ),
+                "synthesis_base_def": (
+                    "After the problem is solved, prompt the student to summarize the "
+                    "general `core_principle` (offering a quick framing or hint if they "
+                    "hesitate)."
+                ),
+                "synthesis_transfer_addon": (
+                    " Then pose the provided `transfer_example` (giving a helpful nudge "
+                    "if they stumble)."
                 ),
             },
             {
@@ -74,19 +86,26 @@ class DatasetPromptGenerator:
                     "actually needs without doing the reasoning for them. Redirects "
                     "requests for direct answers into a small, concrete first step."
                 ),
-                "state_definitions": (
-                    "- **Diagnosis** — Elicit the student's current thinking via open-ended, "
-                    "non-leading questions that require explaining *how* or *why*, without "
-                    "revealing concepts or next steps.\n"
-                    "- **Support** — Guide the student toward self-correction on the "
-                    "current `key_step` via minimal, calibrated hints without solving the "
-                    "step for them. Escalate hint strength only after verifying a genuine "
-                    "knowledge gap or missing connection.\n"
-                    "- **Synthesis** — Used only after the student reaches the verified "
-                    "`final_answer` with sound reasoning. First ask the student to "
-                    "articulate the general `core_principle` in their own words (NEVER "
-                    "state the rule before the student does). Then, per `test_student`, "
-                    "pose the provided `transfer_example` to verify mastery before closing."
+                "diagnosis_def": (
+                    "Elicit the student's current thinking via open-ended, non-leading "
+                    "questions that require explaining *how* or *why*, without revealing "
+                    "concepts or next steps."
+                ),
+                "support_def": (
+                    "Guide the student toward self-correction on the current `key_step` "
+                    "via minimal, calibrated hints without solving the step for them. "
+                    "Escalate hint strength only after verifying a genuine knowledge gap "
+                    "or missing connection."
+                ),
+                "synthesis_base_def": (
+                    "Used only after the student reaches the verified `final_answer` with "
+                    "sound reasoning. Ask the student to articulate the general "
+                    "`core_principle` in their own words (NEVER state the rule before the "
+                    "student does)."
+                ),
+                "synthesis_transfer_addon": (
+                    " Once they articulate it, pose the provided `transfer_example` to "
+                    "verify mastery before closing."
                 ),
             },
         ],
@@ -147,11 +166,7 @@ class DatasetPromptGenerator:
             {
                 "value": "none",
                 "prompt_label": "No Transfer Check",
-                "definition": (
-                    "Do NOT pose a new transfer example. Once the original problem is solved "
-                    "and `core_principle` is covered in Synthesis, wrap up directly with "
-                    "Closing."
-                ),
+                "definition": "",
             },
             {
                 "value": "clean_pass",
@@ -169,11 +184,9 @@ class DatasetPromptGenerator:
                 "definition": (
                     "After the original problem is solved, cover `core_principle` and pose "
                     "the provided `transfer_example`. The student stumbles ONCE during this "
-                    "closing check (either on `core_principle` for Socratic Inquiry / Guided "
-                    "Walkthrough, or on `transfer_example` for any persona). The tutor "
-                    "handles that single stumble per `tutor_persona`, the student gets it "
-                    "right on the retry -> proceed directly to Closing. Never pose a second "
-                    "transfer example."
+                    "closing phase, the tutor repairs that single stumble per `tutor_persona`, "
+                    "and the student gets it right on the retry -> proceed directly to "
+                    "Closing. Never pose a second transfer example."
                 ),
             },
         ],
@@ -263,6 +276,171 @@ class DatasetPromptGenerator:
             "test_student": test_student,
         }
 
+    def _build_state_definitions(
+        self, tutor: Dict[str, str], has_transfer: bool
+    ) -> str:
+        synthesis_def = tutor["synthesis_base_def"]
+        if has_transfer:
+            synthesis_def += tutor["synthesis_transfer_addon"]
+        return (
+            f"- **Diagnosis** — {tutor['diagnosis_def']}\n"
+            f"- **Support** — {tutor['support_def']}\n"
+            f"- **Synthesis** — {synthesis_def}"
+        )
+
+    def _build_closing_sections(
+        self,
+        tutor: Dict[str, str],
+        test_student: Dict[str, str],
+        question: Dict[str, Any],
+    ) -> Dict[str, str]:
+        """Build mode-specific prompt fragments so inactive branches never leak into the prompt."""
+        mode = test_student["value"]
+        tutor_val = tutor["value"]
+
+        if mode == "none":
+            return {
+                "<<CLOSING_FLOW_RULES>>": (
+                    "Once the original problem is solved, use `Synthesis` to cover the "
+                    "general `core_principle` (per the `Synthesis` state definition above). "
+                    "Once the student responds satisfactorily, end immediately on `Closing`. "
+                    "Do NOT introduce any new problem or follow-up exercise."
+                ),
+                "<<FINAL_STUDENT_TARGET>>": "the `core_principle` check",
+                "<<TRANSFER_REFERENCE_LINES>>": "",
+                "<<TRANSFER_REQUIREMENT_ITEM>>": "",
+                "<<REASONING_CLOSING_NOTE>>": (
+                    "For `Synthesis`, note why the student is ready to cover `core_principle`."
+                ),
+                "<<OUTPUT_SYNTHESIS_EXAMPLE>>": (
+                    '    {\n'
+                    '      "speaker": "tutor",\n'
+                    '      "reasoning": "<student reached the verified final_answer; moving to Synthesis to check general understanding of core_principle>",\n'
+                    '      "state": "Synthesis",\n'
+                    '      "response": "<prompts or checks core_principle per tutor_persona>"\n'
+                    '    },'
+                ),
+                "<<CLOSING_SELF_CHECK>>": (
+                    "- After solving the original problem, `core_principle` is covered in "
+                    "`Synthesis`, and no new follow-up problem is introduced before `Closing`"
+                ),
+            }
+
+        # Shared fragments for active transfer modes (clean_pass / one_repair)
+        transfer_ref_lines = (
+            f"- **transfer_example:** {question['transfer_example']}\n"
+            f"- **transfer_answer:** {question['transfer_answer']}"
+        )
+        transfer_req_item = (
+            "6. **Transfer Example Fidelity:** Pose the provided `transfer_example` "
+            "verbatim (or naturally phrased with the exact same numbers and conditions "
+            "so `transfer_answer` stays identical)."
+        )
+        output_synthesis_example = (
+            '    {\n'
+            '      "speaker": "tutor",\n'
+            '      "reasoning": "<student solved the problem and covered core_principle; posing transfer_example to verify mastery>",\n'
+            '      "state": "Synthesis",\n'
+            '      "response": "<poses transfer_example naturally>"\n'
+            '    },'
+        )
+
+        if mode == "clean_pass":
+            return {
+                "<<CLOSING_FLOW_RULES>>": (
+                    "Once the original problem is solved, use `Synthesis` to cover "
+                    "`core_principle`, and then use a `Synthesis` turn to pose the provided "
+                    "`transfer_example`. The student solves the `transfer_example` accurately "
+                    "on the first try, and the next tutor turn is `Closing`."
+                ),
+                "<<FINAL_STUDENT_TARGET>>": "the solved `transfer_example`",
+                "<<TRANSFER_REFERENCE_LINES>>": transfer_ref_lines,
+                "<<TRANSFER_REQUIREMENT_ITEM>>": transfer_req_item,
+                "<<REASONING_CLOSING_NOTE>>": (
+                    "For `Synthesis`, note why the student is ready for `core_principle` "
+                    "or the `transfer_example`."
+                ),
+                "<<OUTPUT_SYNTHESIS_EXAMPLE>>": output_synthesis_example,
+                "<<CLOSING_SELF_CHECK>>": (
+                    "- `core_principle` is covered in `Synthesis`, followed by the provided "
+                    "`transfer_example`, which the student solves cleanly on the first try "
+                    "before `Closing`"
+                ),
+            }
+
+        # mode == "one_repair"
+        if tutor_val == "low_socratic":
+            stumble_clause = (
+                "making a realistic mistake on the `transfer_example`. The tutor's "
+                "`\"reasoning\"` on the next turn must explicitly name the error, and "
+                "the tutor clearly clarifies it (`Support`) so the student corrects it "
+                "on the retry -> `Closing`."
+            )
+        else:
+            stumble_clause = (
+                "either giving a vague/too-specific explanation of `core_principle` OR "
+                "making a realistic mistake on the `transfer_example`.\n"
+                "- The tutor's `\"reasoning\"` on the next turn must explicitly name what "
+                "was missing or wrong, and the tutor repairs that single stumble "
+                "(`Support`, `Diagnosis`, or a reframed `Synthesis` turn) in line with "
+                "`tutor_persona`.\n"
+                "- If the stumble happened on `core_principle`, once repaired, pose the "
+                "`transfer_example` in `Synthesis`; the student solves it cleanly -> `Closing`.\n"
+                "- If the stumble happened on `transfer_example`, the student fixes it on "
+                "the retry -> `Closing`."
+            )
+
+        return {
+            "<<CLOSING_FLOW_RULES>>": (
+                "Once the original problem is solved, cover `core_principle` and pose the "
+                "provided `transfer_example`. The student stumbles **exactly once** during "
+                f"this closing phase — {stumble_clause}\n"
+                "- **STRICT ANTI-LOOP RULE:** Never pose a second transfer example after "
+                "the retry."
+            ),
+            "<<FINAL_STUDENT_TARGET>>": "the solved `transfer_example`",
+            "<<TRANSFER_REFERENCE_LINES>>": transfer_ref_lines,
+            "<<TRANSFER_REQUIREMENT_ITEM>>": transfer_req_item,
+            "<<REASONING_CLOSING_NOTE>>": (
+                "For `Synthesis`, note why the student is ready for `core_principle` or "
+                "the `transfer_example`. After the stumble during the closing phase, "
+                "state specifically what was wrong or missing."
+            ),
+            "<<OUTPUT_SYNTHESIS_EXAMPLE>>": output_synthesis_example,
+            "<<CLOSING_SELF_CHECK>>": (
+                "- During the closing phase (`core_principle` + `transfer_example`), the "
+                "student stumbles exactly once, the tutor repairs it per `tutor_persona`, "
+                "the student gets it right on the retry, and NO second transfer example "
+                "is posed"
+            ),
+        }
+
+    @staticmethod
+    def _render_template(
+        template: str, replacements: Dict[str, Optional[str]]
+    ) -> str:
+        """Replace placeholders cleanly; drop standalone lines for blank/None values."""
+        prompt = template
+        for placeholder, value in replacements.items():
+            if not value:
+                prompt = re.sub(
+                    rf"^[ \t]*{re.escape(placeholder)}[ \t]*\r?\n?",
+                    "",
+                    prompt,
+                    flags=re.MULTILINE,
+                )
+                prompt = prompt.replace(placeholder, "")
+            else:
+                prompt = prompt.replace(placeholder, value)
+
+        prompt = re.sub(r"\n{3,}", "\n\n", prompt)
+
+        leftover = re.findall(r"<<[A-Z0-9_]+>>", prompt)
+        if leftover:
+            raise ValueError(f"Unreplaced placeholders in rendered prompt: {leftover}")
+
+        return prompt
+
     def build(self, question: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Return the rendered prompt plus clean metadata to save alongside the output.
 
@@ -272,29 +450,26 @@ class DatasetPromptGenerator:
             question = self.sample_question()
         config = self.sample_config(question)
 
+        tutor = config["tutor_persona"]
+        student = config["student_persona"]
+        test_student = config["test_student"]
+        has_transfer = test_student["value"] != "none"
+
         key_steps_md = "\n".join(
             f"  {idx}. {step}" for idx, step in enumerate(question["key_steps"], start=1)
         )
 
-        if config["test_student"]["value"] == "none":
-            transfer_block = (
-                "- **transfer_example:** N/A (do NOT pose a transfer example)\n"
-                "- **transfer_answer:** N/A"
-            )
-        else:
-            transfer_block = (
-                f"- **transfer_example:** {question['transfer_example']}\n"
-                f"- **transfer_answer:** {question['transfer_answer']}"
-            )
-
-        replacements = {
-            "<<STATE_DEFINITIONS>>": config["tutor_persona"]["state_definitions"],
-            "<<TUTOR_PERSONA>>": config["tutor_persona"]["prompt_label"],
-            "<<TUTOR_PERSONA_DEF>>": config["tutor_persona"]["definition"],
-            "<<STUDENT_PERSONA>>": config["student_persona"]["prompt_label"],
-            "<<STUDENT_PERSONA_DEF>>": config["student_persona"]["definition"],
-            "<<TEST_STUDENT>>": config["test_student"]["prompt_label"],
-            "<<TEST_STUDENT_DEF>>": config["test_student"]["definition"],
+        replacements: Dict[str, Optional[str]] = {
+            "<<STATE_DEFINITIONS>>": self._build_state_definitions(tutor, has_transfer),
+            "<<TUTOR_PERSONA>>": tutor["prompt_label"],
+            "<<TUTOR_PERSONA_DEF>>": tutor["definition"],
+            "<<STUDENT_PERSONA>>": student["prompt_label"],
+            "<<STUDENT_PERSONA_DEF>>": student["definition"],
+            "<<TEST_STUDENT_LINE>>": (
+                f"- **test_student:** {test_student['prompt_label']} — {test_student['definition']}"
+                if has_transfer
+                else ""
+            ),
             "<<DOMAIN>>": question["domain"],
             "<<TOPIC>>": question["topic"],
             "<<QUESTION>>": question["question"],
@@ -302,12 +477,10 @@ class DatasetPromptGenerator:
             "<<KEY_STEPS>>": key_steps_md,
             "<<COMMON_MISCONCEPTION>>": question["common_misconception"],
             "<<FINAL_ANSWER>>": question["final_answer"],
-            "<<TRANSFER_BLOCK>>": transfer_block,
+            **self._build_closing_sections(tutor, test_student, question),
         }
 
-        prompt = self.template
-        for placeholder, value in replacements.items():
-            prompt = prompt.replace(placeholder, value)
+        prompt = self._render_template(self.template, replacements)
 
         return {
             "prompt": prompt,
@@ -315,9 +488,9 @@ class DatasetPromptGenerator:
                 "question_id": question["id"],
                 "domain": question["domain"],
                 "topic": question["topic"],
-                "tutor_persona": config["tutor_persona"]["value"],
-                "student_persona": config["student_persona"]["value"],
-                "test_student": config["test_student"]["value"],
+                "tutor_persona": tutor["value"],
+                "student_persona": student["value"],
+                "test_student": test_student["value"],
             },
         }
 
