@@ -135,6 +135,15 @@ class DatasetPromptGeneratorTests(unittest.TestCase):
         second = DatasetPromptGenerator(seed=99).build(SAMPLE_QUESTION_WITH_TRANSFER)
         self.assertEqual(first, second)
 
+    def test_high_socratic_is_sampled_much_more_often(self):
+        generator = DatasetPromptGenerator(seed=2026)
+        counts = {"low_socratic": 0, "med_socratic": 0, "high_socratic": 0}
+        for _ in range(500):
+            tutor = generator.build(SAMPLE_QUESTION_WITH_TRANSFER)["metadata"]["tutor_persona"]
+            counts[tutor] += 1
+        self.assertGreater(counts["high_socratic"], counts["low_socratic"] * 2)
+        self.assertGreater(counts["high_socratic"], counts["med_socratic"] * 2)
+
     def test_build_randomly_selects_from_question_bank(self):
         bank = [SAMPLE_QUESTION_WITH_TRANSFER, SAMPLE_QUESTION_NO_TRANSFER]
         with tempfile.TemporaryDirectory() as tmpdir:

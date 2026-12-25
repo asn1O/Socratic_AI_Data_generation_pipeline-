@@ -219,8 +219,8 @@ class Model:
 
     def test_socratic(self):
         """Generate a Socratic dataset prompt and send it to the model."""
-        prompt, metadata = DatasetPromptGenerator().generate_prompt()
-        return self.call_model(prompt)
+        generated = DatasetPromptGenerator().build()
+        return self.call_model(generated["prompt"])
 
     def call_model(self, prompt: str):
         """

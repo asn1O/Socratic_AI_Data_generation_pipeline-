@@ -193,9 +193,9 @@ class DatasetPromptGenerator:
     }
 
     TUTOR_WEIGHTS: Dict[str, float] = {
-        "low_socratic": 1.0,
-        "med_socratic": 1.0,
-        "high_socratic": 1.0,
+        "low_socratic": 0.15,
+        "med_socratic": 0.15,
+        "high_socratic": 0.7,
     }
 
     STUDENT_WEIGHTS: Dict[str, float] = {
