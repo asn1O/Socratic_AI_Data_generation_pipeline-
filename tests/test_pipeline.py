@@ -288,15 +288,22 @@ class ConversationValidationTests(unittest.TestCase):
         payload = self._create_valid_payload(turn_count=22)
         self.assertTrue(_is_valid_conversation_payload(payload))
 
-    def test_short_or_odd_turn_count_rejected(self):
+    def test_below_min_turns_rejected(self):
         short_payload = self._create_valid_payload(turn_count=10)
         self.assertFalse(_is_valid_conversation_payload(short_payload))
         self.assertIn("below minimum 12", _structural_failure_reason(short_payload))
 
+    def test_odd_payload_ending_on_student_rejected(self):
         odd_payload = self._create_valid_payload(turn_count=12)
-        odd_payload["conversation"].insert(0, {"speaker": "student", "text": "Extra"})
+        odd_payload["conversation"][-1]["state"] = "Diagnosis"
+        odd_payload["conversation"].append({"speaker": "student", "text": "Extra"})
         self.assertFalse(_is_valid_conversation_payload(odd_payload))
-        self.assertIn("not even", _structural_failure_reason(odd_payload))
+        self.assertEqual(_structural_failure_reason(odd_payload), "final turn is not the tutor")
+
+    def test_single_turn_payload_rejected_without_index_error(self):
+        payload = {"conversation": [{"speaker": "student", "text": "Only one turn"}]}
+        self.assertFalse(_is_valid_conversation_payload(payload))
+        self.assertEqual(_structural_failure_reason(payload), "turn count 1 below minimum 12")
 
     def test_speaker_alternation_broken_rejected(self):
         payload = self._create_valid_payload()
@@ -310,18 +317,23 @@ class ConversationValidationTests(unittest.TestCase):
             _parse_valid_json(json.dumps(payload))
         self.assertIn("speaker alternation broken", str(ctx.exception))
 
-    def test_second_last_tutor_not_synthesis_rejected(self):
+    def test_second_last_tutor_not_synthesis_passes_when_synthesis_present_elsewhere(self):
         payload = self._create_valid_payload()
-        # Change second-to-last tutor turn (conversation[-3]) from Synthesis to Support
+        # In one_repair mode, conversation[-3] may legitimately be Support or Diagnosis
+        payload["conversation"][-3]["state"] = "Support"
+        payload["conversation"][-5]["state"] = "Synthesis"
+        self.assertTrue(_is_valid_conversation_payload(payload))
+        parsed = _parse_valid_json(json.dumps(payload))
+        self.assertEqual(len(parsed["conversation"]), 12)
+
+    def test_missing_synthesis_anywhere_rejected(self):
+        payload = self._create_valid_payload()
         payload["conversation"][-3]["state"] = "Support"
         self.assertFalse(_is_valid_conversation_payload(payload))
-        reason = _structural_failure_reason(payload)
-        self.assertIn("second-to-last tutor turn is not Synthesis", reason)
-        self.assertEqual(_classify_failure_reason(reason), "second_last_not_synthesis")
-
+        self.assertEqual(_structural_failure_reason(payload), "conversation has no Synthesis turn")
         with self.assertRaises(ValueError) as ctx:
             _parse_valid_json(json.dumps(payload))
-        self.assertIn("second-to-last tutor turn is not Synthesis", str(ctx.exception))
+        self.assertEqual(str(ctx.exception), "conversation has no Synthesis turn")
 
     def test_final_tutor_not_closing_rejected(self):
         payload = self._create_valid_payload()

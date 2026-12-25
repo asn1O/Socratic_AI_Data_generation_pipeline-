@@ -188,8 +188,9 @@ def _strip_wrappers(raw_reply: str) -> str:
 
 def _is_valid_conversation_payload(payload: Any) -> bool:
     """Check that the parsed JSON is a conversation matching the generation spec:
-    correct turn count, strict student/tutor alternation, tutor turns carrying
-    reasoning/state/response fields, and a Synthesis-then-student ending."""
+    minimum turn count, strict student/tutor alternation, tutor turns carrying
+    reasoning/state/response fields, at least one Synthesis turn, and ending with
+    a single tutor Closing turn."""
     if not isinstance(payload, dict):
         logger.debug("Rejected payload: not a JSON object")
         return False
@@ -206,11 +207,9 @@ def _is_valid_conversation_payload(payload: Any) -> bool:
             turn_count, MIN_TURNS,
         )
         return False
-    if turn_count % 2 != 0:
-        logger.debug("Rejected payload: turn count %s is not even", turn_count)
-        return False
 
     expected_speaker = "student"
+    has_synthesis = False
     for i, item in enumerate(conversation, start=1):
         if not isinstance(item, dict):
             logger.debug("Rejected payload: turn %s is not an object", i)
@@ -251,29 +250,16 @@ def _is_valid_conversation_payload(payload: Any) -> bool:
             if not isinstance(response, str) or not response.strip():
                 logger.debug("Rejected payload: tutor turn %s missing/empty response", i)
                 return False
+            if state == "Synthesis":
+                has_synthesis = True
 
         expected_speaker = "tutor" if expected_speaker == "student" else "student"
 
-    # Conversation must end with:
-    # 1. Tutor's second-to-last turn in Synthesis state (conversation[-3])
-    # 2. Student's final explanation responding to Synthesis (conversation[-2])
-    # 3. Tutor's final Closing turn (conversation[-1])
-    second_last_tutor = conversation[-3]
-    student_explanation = conversation[-2]
-    final_tutor = conversation[-1]
+    if not has_synthesis:
+        logger.debug("Rejected payload: conversation has no Synthesis turn")
+        return False
 
-    if second_last_tutor.get("speaker") != "tutor":
-        logger.debug("Rejected payload: turn before student explanation is not the tutor")
-        return False
-    if second_last_tutor.get("state") != "Synthesis":
-        logger.debug(
-            "Rejected payload: second-to-last tutor turn is not Synthesis (got %s)",
-            second_last_tutor.get("state"),
-        )
-        return False
-    if student_explanation.get("speaker") != "student":
-        logger.debug("Rejected payload: second-to-last turn is not the student")
-        return False
+    final_tutor = conversation[-1]
     if final_tutor.get("speaker") != "tutor":
         logger.debug("Rejected payload: final turn is not the tutor")
         return False
@@ -308,10 +294,8 @@ def _structural_failure_reason(payload: Any) -> str:
     turn_count = len(conversation)
     if turn_count < MIN_TURNS:
         return f"turn count {turn_count} below minimum {MIN_TURNS}"
-    if turn_count % 2 != 0:
-        return f"turn count {turn_count} is not even"
-
     expected_speaker = "student"
+    has_synthesis = False
     for turn_number, item in enumerate(conversation, start=1):
         if not isinstance(item, dict):
             return f"turn {turn_number} is not an object"
@@ -338,18 +322,15 @@ def _structural_failure_reason(payload: Any) -> str:
                 return f"tutor turn {turn_number} has invalid state"
             if not isinstance(response, str) or not response.strip():
                 return f"tutor turn {turn_number} missing/empty response"
+            if state == "Synthesis":
+                has_synthesis = True
         
         expected_speaker = "tutor" if expected_speaker == "student" else "student"
 
-    second_last_tutor = conversation[-3]
-    student_explanation = conversation[-2]
+    if not has_synthesis:
+        return "conversation has no Synthesis turn"
+
     final_tutor = conversation[-1]
-    if second_last_tutor.get("speaker") != "tutor":
-        return "turn before student explanation is not the tutor"
-    if second_last_tutor.get("state") != "Synthesis":
-        return f"second-to-last tutor turn is not Synthesis (got {second_last_tutor.get('state')})"
-    if student_explanation.get("speaker") != "student":
-        return "second-to-last turn is not the student"
     if final_tutor.get("speaker") != "tutor":
         return "final turn is not the tutor"
     if final_tutor.get("state") != "Closing":
