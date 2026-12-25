@@ -31,7 +31,6 @@ MODEL_WAIT_SECONDS = 60
 
 # Conversation shape requirements, matching the generation prompt's spec.
 MIN_TURNS = 12
-MAX_TURNS = 18
 VALID_STATES = {"Diagnosis", "Support", "Synthesis", "Closing"}
 FAILURE_CATEGORIES = (
     "dead_model_404", "empty_response", "invalid_json_syntax",
@@ -41,8 +40,7 @@ FAILURE_CATEGORIES = (
     "unexpected_exception", "other",
 )
 CONFIG_PARAMETERS = (
-    "socratic_level", "student_level", "hint_frequency", "mistake_frequency",
-    "verbosity", "difficulty",
+    "tutor_persona", "student_persona", "test_student",
 )
 
 logger = logging.getLogger("pipeline")
@@ -201,16 +199,11 @@ def _is_valid_conversation_payload(payload: Any) -> bool:
         logger.debug("Rejected payload: missing or empty 'conversation' array")
         return False
 
-    problem = payload.get("problem")
-    if not isinstance(problem, str) or not problem.strip():
-        logger.debug("Rejected payload: missing or empty 'problem' string")
-        return False
-
     turn_count = len(conversation)
-    if not (MIN_TURNS <= turn_count <= MAX_TURNS):
+    if turn_count < MIN_TURNS:
         logger.debug(
-            "Rejected payload: turn count %s outside [%s, %s]",
-            turn_count, MIN_TURNS, MAX_TURNS,
+            "Rejected payload: turn count %s below minimum %s",
+            turn_count, MIN_TURNS,
         )
         return False
     if turn_count % 2 != 0:
@@ -222,14 +215,8 @@ def _is_valid_conversation_payload(payload: Any) -> bool:
         if not isinstance(item, dict):
             logger.debug("Rejected payload: turn %s is not an object", i)
             return False
-        if not {"turn", "speaker"}.issubset(item):
-            logger.debug("Rejected payload: turn %s missing required keys", i)
-            return False
-        if item.get("turn") != i:
-            logger.debug(
-                "Rejected payload: turn numbering broken at turn %s (expected %s, got %s)",
-                i, i, item.get("turn"),
-            )
+        if "speaker" not in item:
+            logger.debug("Rejected payload: turn %s missing required 'speaker' key", i)
             return False
 
         speaker = item.get("speaker")
@@ -318,12 +305,9 @@ def _structural_failure_reason(payload: Any) -> str:
     conversation = payload.get("conversation")
     if not isinstance(conversation, list) or not conversation:
         return "conversation payload missing or empty conversation"
-    problem = payload.get("problem")
-    if not isinstance(problem, str) or not problem.strip():
-        return "missing problem field"
     turn_count = len(conversation)
-    if not (MIN_TURNS <= turn_count <= MAX_TURNS):
-        return f"turn count {turn_count} outside [{MIN_TURNS}, {MAX_TURNS}]"
+    if turn_count < MIN_TURNS:
+        return f"turn count {turn_count} below minimum {MIN_TURNS}"
     if turn_count % 2 != 0:
         return f"turn count {turn_count} is not even"
 
@@ -331,10 +315,8 @@ def _structural_failure_reason(payload: Any) -> str:
     for turn_number, item in enumerate(conversation, start=1):
         if not isinstance(item, dict):
             return f"turn {turn_number} is not an object"
-        if not {"turn", "speaker"}.issubset(item):
-            return f"turn {turn_number} missing required keys"
-        if item.get("turn") != turn_number:
-            return f"turn numbering broken at turn {turn_number} (expected {turn_number}, got {item.get('turn')})"
+        if "speaker" not in item:
+            return f"turn {turn_number} missing required 'speaker' key"
         if item.get("speaker") != expected_speaker:
             return f"speaker alternation broken at turn {turn_number}"
         
@@ -599,7 +581,11 @@ def _run_model_worker(
         )
 
         try:
-            prompt, generated_record_json = DatasetPromptGenerator().generate_prompt()
+            prompt_generator = DatasetPromptGenerator()
+            question = prompt_generator.sample_question()
+            generated = prompt_generator.build(question)
+            prompt = generated["prompt"]
+            metadata = generated["metadata"]
         except Exception as exc:
             stats["failed"] += 1
             stats["failures"][_classify_failure_reason(f"unexpected exception: {exc}")] += 1
@@ -656,9 +642,11 @@ def _run_model_worker(
 
         try:
             payload = _parse_valid_json(reply)
-            generated_record = json.loads(generated_record_json)
-            generated_record["problem"] = payload["problem"]
-            generated_record["conversation"] = payload["conversation"]
+            generated_record = {
+                **metadata,
+                "problem": question["question"],
+                "conversation": payload["conversation"],
+            }
         except (ValueError, TypeError, KeyError) as exc:
             stats["failed"] += 1
             stats["failures"][_classify_failure_reason(str(exc))] += 1
@@ -714,7 +702,7 @@ def _run_model_worker(
         stats["turn_counts"].append(turn_count)
         stats["domains"][generated_record.get("domain", "unknown")] += 1
         for parameter in CONFIG_PARAMETERS:
-            value = generated_record.get("config", {}).get(parameter, "unknown")
+            value = generated_record.get(parameter, "unknown")
             stats["config"][parameter][value] += 1
         model_logger.info(
             "SUCCESS provider=%s model=%s total_tokens=%s turns=%s path=%s",

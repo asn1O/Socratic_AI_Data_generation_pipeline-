@@ -258,48 +258,57 @@ class PipelineQuotaAccountingTests(unittest.TestCase):
 
 
 class ConversationValidationTests(unittest.TestCase):
-    def _create_valid_payload(self):
+    def _create_valid_payload(self, turn_count=12):
         turns = []
-        for i in range(1, 13):
+        for i in range(1, turn_count + 1):
             if i % 2 == 1:
-                turns.append({"turn": i, "speaker": "student", "text": f"Student turn {i}"})
+                turns.append({"speaker": "student", "text": f"Student turn {i}"})
             else:
-                if i == 10:
+                if i == turn_count - 2:
                     state = "Synthesis"
-                elif i == 12:
+                elif i == turn_count:
                     state = "Closing"
                 else:
                     state = "Diagnosis"
                 turns.append({
-                    "turn": i,
                     "speaker": "tutor",
                     "reasoning": f"Reasoning for turn {i}",
                     "state": state,
                     "response": f"Tutor response {i}",
                 })
-        return {
-            "problem": "Solve for x: 2x + 4 = 10",
-            "conversation": turns,
-        }
+        return {"conversation": turns}
 
     def test_valid_payload_passes_validation(self):
         payload = self._create_valid_payload()
         self.assertTrue(_is_valid_conversation_payload(payload))
         parsed = _parse_valid_json(json.dumps(payload))
-        self.assertEqual(parsed["problem"], payload["problem"])
+        self.assertEqual(len(parsed["conversation"]), 12)
 
-    def test_broken_turn_numbering_rejected(self):
+    def test_long_even_payload_above_18_turns_passes_validation(self):
+        payload = self._create_valid_payload(turn_count=22)
+        self.assertTrue(_is_valid_conversation_payload(payload))
+
+    def test_short_or_odd_turn_count_rejected(self):
+        short_payload = self._create_valid_payload(turn_count=10)
+        self.assertFalse(_is_valid_conversation_payload(short_payload))
+        self.assertIn("below minimum 12", _structural_failure_reason(short_payload))
+
+        odd_payload = self._create_valid_payload(turn_count=12)
+        odd_payload["conversation"].insert(0, {"speaker": "student", "text": "Extra"})
+        self.assertFalse(_is_valid_conversation_payload(odd_payload))
+        self.assertIn("not even", _structural_failure_reason(odd_payload))
+
+    def test_speaker_alternation_broken_rejected(self):
         payload = self._create_valid_payload()
-        # Duplicate turn 2 (turn 3 skipped)
-        payload["conversation"][2]["turn"] = 2
+        payload["conversation"][2]["speaker"] = "tutor"
         self.assertFalse(_is_valid_conversation_payload(payload))
         reason = _structural_failure_reason(payload)
-        self.assertIn("turn numbering broken", reason)
-        self.assertEqual(_classify_failure_reason(reason), "turn_numbering_broken")
+        self.assertIn("speaker alternation broken", reason)
+        self.assertEqual(_classify_failure_reason(reason), "speaker_alternation_broken")
 
         with self.assertRaises(ValueError) as ctx:
             _parse_valid_json(json.dumps(payload))
-        self.assertIn("turn numbering broken", str(ctx.exception))
+        self.assertIn("speaker alternation broken", str(ctx.exception))
 
     def test_second_last_tutor_not_synthesis_rejected(self):
         payload = self._create_valid_payload()

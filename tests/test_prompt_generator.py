@@ -78,12 +78,21 @@ class DatasetPromptGeneratorTests(unittest.TestCase):
         for idx, step in enumerate(SAMPLE_QUESTION_WITH_TRANSFER["key_steps"], start=1):
             self.assertIn(f"  {idx}. {step}", prompt)
 
+    def _assert_clean_none_mode_prompt(self, prompt: str):
+        self.assertIsNone(re.search(r"<<[A-Z0-9_]+>>", prompt))
+        self.assertNotIn("test_student:", prompt)
+        self.assertNotIn("transfer_example:", prompt)
+        self.assertNotIn("transfer_answer:", prompt)
+        self.assertNotIn("Transfer Example Fidelity", prompt)
+        self.assertNotRegex(prompt, r"final_answer:.*-\s*\*\*transfer_example:")
+        self.assertNotRegex(prompt, r"zero errors\.6\.")
+
     def test_forces_test_student_none_when_no_transfer_example(self):
         generator = DatasetPromptGenerator(seed=0)
         for _ in range(30):
             result = generator.build(SAMPLE_QUESTION_NO_TRANSFER)
             self.assertEqual(result["metadata"]["test_student"], "none")
-            self.assertIn("N/A (do NOT pose a transfer example)", result["prompt"])
+            self._assert_clean_none_mode_prompt(result["prompt"])
 
     def test_high_socratic_never_gets_none_when_transfer_supported(self):
         generator = DatasetPromptGenerator(seed=123)
@@ -92,9 +101,17 @@ class DatasetPromptGeneratorTests(unittest.TestCase):
             result = generator.build(SAMPLE_QUESTION_WITH_TRANSFER)
             if result["metadata"]["tutor_persona"] == "high_socratic":
                 seen_high = True
+                prompt = result["prompt"]
                 self.assertNotEqual(result["metadata"]["test_student"], "none")
-                self.assertIn(SAMPLE_QUESTION_WITH_TRANSFER["transfer_example"], result["prompt"])
-                self.assertIn(SAMPLE_QUESTION_WITH_TRANSFER["transfer_answer"], result["prompt"])
+                self.assertIsNone(re.search(r"<<[A-Z0-9_]+>>", prompt))
+                self.assertIn(SAMPLE_QUESTION_WITH_TRANSFER["transfer_example"], prompt)
+                self.assertIn(SAMPLE_QUESTION_WITH_TRANSFER["transfer_answer"], prompt)
+                self.assertIn(
+                    f"- **final_answer:** {SAMPLE_QUESTION_WITH_TRANSFER['final_answer']}\n"
+                    f"- **transfer_example:** {SAMPLE_QUESTION_WITH_TRANSFER['transfer_example']}",
+                    prompt,
+                )
+                self.assertIn("zero errors.\n6. **Transfer Example Fidelity:**", prompt)
         self.assertTrue(seen_high)
 
     def test_forces_none_when_transfer_answer_missing(self):
@@ -102,7 +119,16 @@ class DatasetPromptGeneratorTests(unittest.TestCase):
         generator = DatasetPromptGenerator(seed=7)
         result = generator.build(question)
         self.assertEqual(result["metadata"]["test_student"], "none")
-        self.assertIn("N/A (do NOT pose a transfer example)", result["prompt"])
+        self._assert_clean_none_mode_prompt(result["prompt"])
+
+    def test_question_bank_missing_transfer_answer_raises_value_error(self):
+        invalid_question = dict(SAMPLE_QUESTION_WITH_TRANSFER)
+        del invalid_question["transfer_answer"]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bank_path = Path(tmpdir) / "question_bank.json"
+            bank_path.write_text(json.dumps([invalid_question]), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                DatasetPromptGenerator(question_bank_path=str(bank_path)).build()
 
     def test_seed_produces_reproducible_output(self):
         first = DatasetPromptGenerator(seed=99).build(SAMPLE_QUESTION_WITH_TRANSFER)

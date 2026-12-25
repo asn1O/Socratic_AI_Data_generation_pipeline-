@@ -237,6 +237,21 @@ class DatasetPromptGenerator:
                 raise ValueError(
                     f"Question bank must be a non-empty JSON array: {self.question_bank_path}"
                 )
+            for q in questions:
+                if q.get("supports_transfer_example"):
+                    transfer_example = q.get("transfer_example")
+                    transfer_answer = q.get("transfer_answer")
+                    if (
+                        not isinstance(transfer_example, str)
+                        or not transfer_example.strip()
+                        or not isinstance(transfer_answer, str)
+                        or not transfer_answer.strip()
+                    ):
+                        raise ValueError(
+                            f"Question '{q.get('id', '<unknown>')}' has "
+                            "supports_transfer_example=True but is missing a non-empty "
+                            "'transfer_example' or 'transfer_answer'."
+                        )
             self._questions = questions
         return self._questions
 
@@ -370,16 +385,22 @@ class DatasetPromptGenerator:
 
         # mode == "one_repair"
         if tutor_val == "low_socratic":
-            stumble_clause = (
-                "making a realistic mistake on the `transfer_example`. The tutor's "
-                "`\"reasoning\"` on the next turn must explicitly name the error, and "
-                "the tutor clearly clarifies it (`Support`) so the student corrects it "
-                "on the retry -> `Closing`."
+            closing_flow_rules = (
+                "Once the original problem is solved, cover `core_principle` and pose the "
+                "provided `transfer_example`. The student stumbles **exactly once** during "
+                "this closing phase — making a realistic mistake on the `transfer_example`.\n\n"
+                "- The tutor's `\"reasoning\"` on the next turn must explicitly name the "
+                "error, and the tutor clearly clarifies it (`Support`) so the student "
+                "corrects it on the retry -> `Closing`.\n"
+                "- **STRICT ANTI-LOOP RULE:** Never pose a second transfer example after "
+                "the retry."
             )
         else:
-            stumble_clause = (
-                "either giving a vague/too-specific explanation of `core_principle` OR "
-                "making a realistic mistake on the `transfer_example`.\n"
+            closing_flow_rules = (
+                "Once the original problem is solved, cover `core_principle` and pose the "
+                "provided `transfer_example`. The student stumbles **exactly once** during "
+                "this closing phase — either giving a vague/too-specific explanation of "
+                "`core_principle` OR making a realistic mistake on the `transfer_example`.\n\n"
                 "- The tutor's `\"reasoning\"` on the next turn must explicitly name what "
                 "was missing or wrong, and the tutor repairs that single stumble "
                 "(`Support`, `Diagnosis`, or a reframed `Synthesis` turn) in line with "
@@ -387,17 +408,13 @@ class DatasetPromptGenerator:
                 "- If the stumble happened on `core_principle`, once repaired, pose the "
                 "`transfer_example` in `Synthesis`; the student solves it cleanly -> `Closing`.\n"
                 "- If the stumble happened on `transfer_example`, the student fixes it on "
-                "the retry -> `Closing`."
+                "the retry -> `Closing`.\n"
+                "- **STRICT ANTI-LOOP RULE:** Never pose a second transfer example after "
+                "the retry."
             )
 
         return {
-            "<<CLOSING_FLOW_RULES>>": (
-                "Once the original problem is solved, cover `core_principle` and pose the "
-                "provided `transfer_example`. The student stumbles **exactly once** during "
-                f"this closing phase — {stumble_clause}\n"
-                "- **STRICT ANTI-LOOP RULE:** Never pose a second transfer example after "
-                "the retry."
-            ),
+            "<<CLOSING_FLOW_RULES>>": closing_flow_rules,
             "<<FINAL_STUDENT_TARGET>>": "the solved `transfer_example`",
             "<<TRANSFER_REFERENCE_LINES>>": transfer_ref_lines,
             "<<TRANSFER_REQUIREMENT_ITEM>>": transfer_req_item,

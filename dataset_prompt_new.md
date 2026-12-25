@@ -51,7 +51,9 @@ tutor replies: `Diagnosis`, `Support`, `Synthesis`, or `Closing`.
 
 ## CONVERSATION PARAMETERS (fixed for this conversation)
 
-<<PARAMETERS_BLOCK>>
+- **tutor_persona:** <<TUTOR_PERSONA>> — <<TUTOR_PERSONA_DEF>>
+- **student_persona:** <<STUDENT_PERSONA>> — <<STUDENT_PERSONA_DEF>>
+<<TEST_STUDENT_LINE>>
 
 These parameters must visibly shape how both speakers behave from Turn 1 onward. The
 `Closing` turn is exempt from pedagogical style constraints.
@@ -67,7 +69,8 @@ These parameters must visibly shape how both speakers behave from Turn 1 onward.
 - **key_steps:**
 <<KEY_STEPS>>
 - **common_misconception:** <<COMMON_MISCONCEPTION>>
-- **final_answer:** <<FINAL_ANSWER>><<TRANSFER_REFERENCE_LINES>>
+- **final_answer:** <<FINAL_ANSWER>>
+<<TRANSFER_REFERENCE_LINES>>
 
 **Reference-Only Rule:** The reference fields above (`core_principle`, `key_steps`, and
 ground-truth answers) are internal ground truth for mathematical/factual accuracy and
@@ -94,7 +97,8 @@ according to `tutor_persona` and the state definitions above.
    1-3 sentences per turn). For Socratic Inquiry, ask ONE focused question per turn
    rather than stacking multiple questions.
 5. **Factual Accuracy:** Every step, calculation, formula, code trace, and answer reached
-   in the conversation must match the ground-truth answers above with zero errors.<<TRANSFER_REQUIREMENT_ITEM>>
+   in the conversation must match the ground-truth answers above with zero errors.
+<<TRANSFER_REQUIREMENT_ITEM>>
 
 ---
 
