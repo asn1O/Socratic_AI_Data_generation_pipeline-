@@ -169,6 +169,39 @@ class PipelineQuotaAccountingTests(unittest.TestCase):
         self.assertEqual(model.consecutive_failures, 3)
         self.assertEqual(log_text.count("error_code=HTTP_500"), 3)
 
+    def test_worker_skips_already_expired_model_without_api_call(self):
+        class ExplodingModel(FakeModel):
+            expired = True
+            consecutive_failures = 0
+
+            def call_model(self, prompt):
+                raise AssertionError("call_model should not be called for expired model")
+
+        model = ExplodingModel()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {"DATASET_GENERATOR_ID": "worker_01"}), \
+                    patch("src.pipeline.time.sleep") as sleep, \
+                    patch("src.pipeline.logger.warning") as run_warning:
+                model_logger = _configure_model_logging(model, directory)
+                worker_stats = _run_model_worker(model, 5, model_logger)
+                for handler in model_logger.handlers:
+                    model_logger.removeHandler(handler)
+                    handler.close()
+            log_text = (
+                Path(directory) / "logs" / "worker_01.test_model.log"
+            ).read_text(encoding="utf-8")
+
+        self.assertEqual(worker_stats["attempts"], 0)
+        self.assertEqual(worker_stats["saved"], 0)
+        self.assertEqual(worker_stats["failed"], 0)
+        self.assertEqual(sleep.call_count, 0)
+        self.assertTrue(model.expired)
+        self.assertIn("MODEL_SKIPPED", log_text)
+        self.assertIn("reason=model is marked expired", log_text)
+        self.assertIn("MODEL_SUMMARY", log_text)
+        run_warning.assert_called_once()
+        self.assertIn("MODEL_SKIPPED", run_warning.call_args[0][0])
+
     def test_worker_updates_passed_in_stats_in_place(self):
         model = FakeModel()
         custom_stats = _new_stats()

@@ -550,6 +550,21 @@ def _run_model_worker(
     stats["models"][model_key]["model"] = model
     model_logger = model_logger or logger
 
+    if model.expired:
+        model_logger.warning(
+            "MODEL_SKIPPED provider=%s model=%s reason=model is marked expired",
+            model.provider,
+            model.model_name,
+        )
+        if model_logger is not logger:
+            logger.warning(
+                "MODEL_SKIPPED provider=%s model=%s reason=model is marked expired",
+                model.provider,
+                model.model_name,
+            )
+        model_logger.info(_format_model_summary(model, stats))
+        return stats
+
     for _ in range(iterations):
         if stop_event is not None and stop_event.is_set():
             break
