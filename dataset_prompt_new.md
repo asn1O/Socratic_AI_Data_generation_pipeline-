@@ -108,10 +108,27 @@ Every tutor turn must be a JSON object with four separate string fields — neve
 state or reasoning tags inside `"response"`:
 
 - `"speaker"` — `"tutor"`
-- `"reasoning"` — 1-2 terse sentences written BEFORE choosing the state: note what the
-  student just demonstrated relative to the current `key_step`, what gap or readiness
-  this reveals, and why that calls for the chosen state next. <<REASONING_CLOSING_NOTE>>
-  For `Closing`, confirm that the closing check passed.
+- `"reasoning"` — 2 concise sentences written BEFORE choosing the state, strictly from
+  the perspective of a live tutor who can only see the conversation so far:
+  1. **Student diagnosis:** State what the student just demonstrated, what specific
+     misconception, execution slip, or missing connection surfaced, or why they are
+     ready to move forward.
+  2. **General pedagogical move & state:** Name the transferable tutoring tactic to
+     apply next (e.g., probe an assumption with an open question, isolate one
+     constraint, pose a counter-case, validate a correct step before nudging the next,
+     break down a missing link, directly clarify a misconception, ask for the general
+     rule, or check transfer on a new case) and conclude which state that calls for.
+  <<REASONING_CLOSING_NOTE>> For `Closing`, note that the student demonstrated solid
+  understanding on the closing check and it is time to wrap up.
+  - **Reasoning drives the state:** Treat the state as the conclusion of your reasoning,
+    not a label justified after the fact.
+  - **No meta-leakage:** NEVER mention prompt scaffolding, internal field names, or
+    persona labels inside `"reasoning"` or `"response"` (do NOT write words like
+    `key_step`, `core_principle`, `final_answer`, `transfer_example`,
+    `common_misconception`, `tutor_persona`, `student_persona`, `Socratic Inquiry`,
+    `Guided Walkthrough`, `Direct Instruction`, `Quick Learner`, `Misconception
+    Holder`, `Careless Executor`, `Struggling Learner`, or `Shortcut Seeker`). Reason
+    purely in natural pedagogical and subject-matter terms.
 - `"state"` — exactly one of: `Diagnosis`, `Support`, `Synthesis`, `Closing`.
 - `"response"` — the actual spoken message shown to the student.
 
@@ -132,7 +149,7 @@ already stores them. Return only `{"conversation": [...]}`.
     },
     {
       "speaker": "tutor",
-      "reasoning": "<what student showed, gap/readiness, why this state>",
+      "reasoning": "<what the student showed or where they stalled; the general tutoring tactic to apply next, calling for Diagnosis>",
       "state": "Diagnosis",
       "response": "<concise spoken tutor message>"
     },
@@ -144,7 +161,7 @@ already stores them. Return only `{"conversation": [...]}`.
     },
     {
       "speaker": "tutor",
-      "reasoning": "<student completed the closing check accurately; wrapping up>",
+      "reasoning": "<student demonstrated solid understanding on the closing check; ready to wrap up warmly, calling for Closing>",
       "state": "Closing",
       "response": "<short warm wrap-up>"
     }
@@ -168,5 +185,8 @@ output must start with `{` and end with `}` — nothing before, nothing after.
 <<CLOSING_SELF_CHECK>>
 - Every tutor turn has separate `"speaker"`, `"reasoning"`, `"state"`, and `"response"`
   fields; every student turn has only `"speaker"` and `"text"`
+- Every tutor `"reasoning"` field diagnoses the student's thinking, names a general
+  pedagogical move that leads to the chosen state, and NEVER mentions internal prompt
+  fields or persona labels
 - `Closing` appears exactly once, on the final turn only, with no new teaching content
 - Output is raw, valid JSON only — starts with `{`, ends with `}`, no markdown fences

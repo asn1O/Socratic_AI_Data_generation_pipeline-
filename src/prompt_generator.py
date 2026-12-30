@@ -325,14 +325,14 @@ class DatasetPromptGenerator:
                 "<<TRANSFER_REFERENCE_LINES>>": "",
                 "<<TRANSFER_REQUIREMENT_ITEM>>": "",
                 "<<REASONING_CLOSING_NOTE>>": (
-                    "For `Synthesis`, note why the student is ready to cover `core_principle`."
+                    "For `Synthesis`, note why the student is ready to articulate or confirm the general underlying principle."
                 ),
                 "<<OUTPUT_SYNTHESIS_EXAMPLE>>": (
                     '    {\n'
                     '      "speaker": "tutor",\n'
-                    '      "reasoning": "<student reached the verified final_answer; moving to Synthesis to check general understanding of core_principle>",\n'
+                    '      "reasoning": "<student reached the right answer with sound reasoning; next move is to check whether they can state the underlying principle generally, calling for Synthesis>",\n'
                     '      "state": "Synthesis",\n'
-                    '      "response": "<prompts or checks core_principle per tutor_persona>"\n'
+                    '      "response": "<prompts or checks the general principle naturally>"\n'
                     '    },'
                 ),
                 "<<CLOSING_SELF_CHECK>>": (
@@ -354,9 +354,9 @@ class DatasetPromptGenerator:
         output_synthesis_example = (
             '    {\n'
             '      "speaker": "tutor",\n'
-            '      "reasoning": "<student solved the problem and covered core_principle; posing transfer_example to verify mastery>",\n'
+            '      "reasoning": "<student solved the problem and grasped the general rule; next move is to verify mastery with a quick new example, calling for Synthesis>",\n'
             '      "state": "Synthesis",\n'
-            '      "response": "<poses transfer_example naturally>"\n'
+            '      "response": "<poses the new example naturally>"\n'
             '    },'
         )
 
@@ -372,8 +372,7 @@ class DatasetPromptGenerator:
                 "<<TRANSFER_REFERENCE_LINES>>": transfer_ref_lines,
                 "<<TRANSFER_REQUIREMENT_ITEM>>": transfer_req_item,
                 "<<REASONING_CLOSING_NOTE>>": (
-                    "For `Synthesis`, note why the student is ready for `core_principle` "
-                    "or the `transfer_example`."
+                    "For `Synthesis`, note why the student is ready to generalize the rule or apply it to a fresh example."
                 ),
                 "<<OUTPUT_SYNTHESIS_EXAMPLE>>": output_synthesis_example,
                 "<<CLOSING_SELF_CHECK>>": (
@@ -390,8 +389,8 @@ class DatasetPromptGenerator:
                 "provided `transfer_example`. The student stumbles **exactly once** during "
                 "this closing phase — making a realistic mistake on the `transfer_example`.\n\n"
                 "- The tutor's `\"reasoning\"` on the next turn must explicitly name the "
-                "error, and the tutor clearly clarifies it (`Support`) so the student "
-                "corrects it on the retry -> `Closing`.\n"
+                "error and the clarification tactic needed, and the tutor clearly explains "
+                "it (`Support`) so the student corrects it on the retry -> `Closing`.\n"
                 "- **STRICT ANTI-LOOP RULE:** Never pose a second transfer example after "
                 "the retry."
             )
@@ -402,9 +401,9 @@ class DatasetPromptGenerator:
                 "this closing phase — either giving a vague/too-specific explanation of "
                 "`core_principle` OR making a realistic mistake on the `transfer_example`.\n\n"
                 "- The tutor's `\"reasoning\"` on the next turn must explicitly name what "
-                "was missing or wrong, and the tutor repairs that single stumble "
-                "(`Support`, `Diagnosis`, or a reframed `Synthesis` turn) in line with "
-                "`tutor_persona`.\n"
+                "was missing or wrong and the repair tactic needed, and the tutor repairs "
+                "that single stumble (`Support`, `Diagnosis`, or a reframed `Synthesis` "
+                "turn) in line with `tutor_persona`.\n"
                 "- If the stumble happened on `core_principle`, once repaired, pose the "
                 "`transfer_example` in `Synthesis`; the student solves it cleanly -> `Closing`.\n"
                 "- If the stumble happened on `transfer_example`, the student fixes it on "
@@ -419,9 +418,10 @@ class DatasetPromptGenerator:
             "<<TRANSFER_REFERENCE_LINES>>": transfer_ref_lines,
             "<<TRANSFER_REQUIREMENT_ITEM>>": transfer_req_item,
             "<<REASONING_CLOSING_NOTE>>": (
-                "For `Synthesis`, note why the student is ready for `core_principle` or "
-                "the `transfer_example`. After the stumble during the closing phase, "
-                "state specifically what was wrong or missing."
+                "For `Synthesis`, note why the student is ready to generalize the rule or "
+                "test transfer on a fresh example. Right after the closing-phase stumble, "
+                "name the exact conceptual or execution gap that surfaced and the repair "
+                "tactic needed."
             ),
             "<<OUTPUT_SYNTHESIS_EXAMPLE>>": output_synthesis_example,
             "<<CLOSING_SELF_CHECK>>": (

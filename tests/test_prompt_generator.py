@@ -168,6 +168,51 @@ class DatasetPromptGeneratorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 DatasetPromptGenerator(question_bank_path=str(bank_path)).build()
 
+    def test_all_modes_include_no_meta_leakage_and_no_unreplaced_placeholders(self):
+        generator = DatasetPromptGenerator(seed=1)
+        forbidden_in_output_examples = [
+            "key_step",
+            "core_principle",
+            "final_answer",
+            "transfer_example",
+            "common_misconception",
+            "tutor_persona",
+            "student_persona",
+            "Socratic Inquiry",
+            "Guided Walkthrough",
+            "Direct Instruction",
+            "Quick Learner",
+            "Misconception Holder",
+            "Careless Executor",
+            "Struggling Learner",
+            "Shortcut Seeker",
+        ]
+        seen_modes = set()
+        for _ in range(100):
+            result = generator.build(SAMPLE_QUESTION_WITH_TRANSFER)
+            mode = result["metadata"]["test_student"]
+            prompt = result["prompt"]
+            seen_modes.add(mode)
+            self.assertIn("**No meta-leakage:**", prompt)
+            self.assertIsNone(re.search(r"<<[A-Z0-9_]+>>", prompt))
+            output_match = re.search(
+                r"## OUTPUT FORMAT.*?(?=\n---\n\n## SELF-CHECK)",
+                prompt,
+                flags=re.DOTALL,
+            )
+            self.assertIsNotNone(output_match)
+            output_section = output_match.group(0)
+            tutor_lines = [
+                line
+                for line in output_section.splitlines()
+                if '"reasoning":' in line or '"response":' in line
+            ]
+            self.assertGreaterEqual(len(tutor_lines), 6)
+            for line in tutor_lines:
+                for forbidden in forbidden_in_output_examples:
+                    self.assertNotIn(forbidden, line)
+        self.assertEqual(seen_modes, {"none", "clean_pass", "one_repair"})
+
 
 if __name__ == "__main__":
     unittest.main()
