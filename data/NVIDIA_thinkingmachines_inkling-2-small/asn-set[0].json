@@ -1,0 +1,275 @@
+[
+  {
+    "question_id": "mat_b03_01",
+    "domain": "mental_ability",
+    "topic": "Quantitative Aptitude - Average speed and relative motion (trains/boats)",
+    "tutor_persona": "low_socratic",
+    "student_persona": "misconception_holder",
+    "test_student": "none",
+    "problem": "A boat travels 30 km upstream and 30 km downstream in a total of 5 hours. The speed of the current is 2 km/h. Let the speed of the boat in still water be x km/h. Form the equation for total time, solve for x, and then compute the average speed for the whole journey (total distance divided by total time). Explain why the average speed is not simply the arithmetic mean of upstream and downstream speeds.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I think the average speed is just x, since (x-2) and (x+2) average to x. Can I use that?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student is voicing the classic arithmetic-mean misconception before total distance/total time has been applied. I need to first check what they know about defining average speed.",
+        "state": "Diagnosis",
+        "response": "Have you seen how average speed is defined for a whole trip: total distance divided by total time?"
+      },
+      {
+        "speaker": "student",
+        "text": "I know average speed is total distance over total time. But because the two distances are equal, isn't averaging the speeds the same thing?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "They recall the definition but still assume equal distances make the leg-speed arithmetic mean valid. Direct explanation should target time weighting and set up step 1.",
+        "state": "Support",
+        "response": "Not quite: equal distances do not mean equal times, especially when one leg is upstream. The effective speeds are x-2 upstream and x+2 downstream, so the time equation is 30/(x-2)+30/(x+2)=5."
+      },
+      {
+        "speaker": "student",
+        "text": "Okay. So I have 30/(x-2)+30/(x+2)=5. How do I combine the fractions?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student accepted the equation and is ready for the common-denominator simplification. I'll show the key algebraic move and leave the final rearrangement to them.",
+        "state": "Support",
+        "response": "Use the common denominator (x-2)(x+2)=x^2-4. The numerator becomes 30[(x+2)+(x-2)]=60x, so you get 60x/(x^2-4)=5."
+      },
+      {
+        "speaker": "student",
+        "text": "Then 60x = 5(x^2-4), so 12x = x^2-4, or x^2-12x-4 = 0."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student simplified correctly into the quadratic. Now I should explicitly connect to the quadratic formula and the two roots.",
+        "state": "Support",
+        "response": "Good. For x^2-12x-4=0, x=[12 ± sqrt(144+16)]/2 = [12 ± sqrt(160)]/2 = 6 ± 2sqrt(10)."
+      },
+      {
+        "speaker": "student",
+        "text": "So the roots are about 12.32 and -0.32. The negative root is impossible for a boat speed, so x = 6+2sqrt(10) ≈ 12.32 km/h."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student solved the quadratic and rejected the nonphysical root, completing step 3. Step 4 remains: total distance over total time and comparison to arithmetic mean.",
+        "state": "Support",
+        "response": "Exactly. Now the journey average is total distance over total time: 60/5 = 12 km/h. The arithmetic mean of leg speeds would be x ≈ 12.32 km/h, which is too high because the slower upstream leg takes more time."
+      },
+      {
+        "speaker": "student",
+        "text": "Ah, so my x answer was just the average of the leg speeds, not the real trip average. The upstream leg drags the total."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has reached the verified final answer and noticed the error. A quick confirmation check is appropriate before Synthesis.",
+        "state": "Diagnosis",
+        "response": "Right. Does total distance over total time now clearly beat just adding the leg speeds and dividing by 2?"
+      },
+      {
+        "speaker": "student",
+        "text": "Yes. Total distance is 60 and total time is 5, so average speed is definitely 12, and it makes sense it is less than x."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has verified the final answer and the time-weighting idea. They are ready for the general principle and why arithmetic mean fails.",
+        "state": "Synthesis",
+        "response": "General principle: for equal distances at speeds a and b, average speed is the harmonic mean 2ab/(a+b). Here that's 2(x-2)(x+2)/((x-2)+(x+2)) = (x^2-4)/x = 12, using x^2-4=12x. Can you say why the arithmetic mean fails?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because the speeds aren't equally time-weighted: upstream at x-2 takes longer, downstream at x+2 takes less time, so equal distances require the harmonic mean, not (x-2+x+2)/2."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student accurately completed the core_principle check and explained the harmonic-mean logic. Closing is now appropriate.",
+        "state": "Closing",
+        "response": "Nice, you've got it. That's the key insight: equal distance means average the trip, not just the leg speeds. Ready to try another one sometime?"
+      }
+    ]
+  },
+  {
+    "question_id": "math_b06_01",
+    "domain": "mathematics",
+    "topic": "CBSE 9-12 - Quadratic equations and nature of roots",
+    "tutor_persona": "low_socratic",
+    "student_persona": "careless_executor",
+    "test_student": "none",
+    "problem": "Find all real values of k for which the quadratic equation kx^2 - 6x + 3 = 0 has two distinct real roots. A student solves b^2 - 4ac > 0 and concludes k < 3. Is the student's answer completely correct, or did they miss a subtle constraint?",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I did b^2 - 4ac > 0: 36 - 12k > 0, so k < 3. Is that the whole answer?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student used the discriminant correctly but has not checked degeneracy when the parameter is on the x^2 term; I need to gauge familiarity before explaining.",
+        "state": "Diagnosis",
+        "response": "Quick check before we settle it: when the parameter is sitting on the x^2 term, what extra condition for a quadratic do you usually check?"
+      },
+      {
+        "speaker": "student",
+        "text": "Something about a != 0 maybe? But I'm not sure if k = 0 is actually excluded or if the discriminant already covers it."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student half-remembers a != 0 but is unsure how it interacts with the discriminant; set up the coefficients first so the constraint is grounded.",
+        "state": "Support",
+        "response": "Start with the coefficients: a = k, b = -6, c = 3. Notice b is -6, not 6, though it will be squared."
+      },
+      {
+        "speaker": "student",
+        "text": "Right. D = (-6)^2 - 4(k)(3) = 36 - 12k, and I need 36 - 12k > 0. Dividing by -12 I got k > 3, but that feels off."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student made a believable sign-flip error when dividing an inequality by a negative; correct it directly and cleanly.",
+        "state": "Support",
+        "response": "That feels off because dividing by a negative flips the inequality: 36 - 12k > 0 gives k < 3, not k > 3."
+      },
+      {
+        "speaker": "student",
+        "text": "Okay, k < 3. So the answer is just k < 3?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The inequality is fixed, but the student still treats the discriminant condition as complete; test the k = 0 case directly.",
+        "state": "Diagnosis",
+        "response": "Let's test it: if k = 0, what equation do you get from kx^2 - 6x + 3 = 0?"
+      },
+      {
+        "speaker": "student",
+        "text": "Substitute k = 0: -6x + 3 = 0, so it's linear. That gives x = 1/2 only, not two roots."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student saw that k = 0 breaks quadratic form and leaves one root; now combine the discriminant bound with the non-degeneracy condition.",
+        "state": "Support",
+        "response": "Exactly. At k = 0 it is not quadratic and has only one root, x = 1/2. So k < 3 from the discriminant is not enough by itself."
+      },
+      {
+        "speaker": "student",
+        "text": "So the student's answer is incomplete: we need k < 3 and k != 0."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student reached the verified final answer, so it is time to generalize the principle and check that it clicks.",
+        "state": "Synthesis",
+        "response": "General rule: for ax^2 + bx + c = 0 to have two distinct real roots, you need both b^2 - 4ac > 0 and a != 0. In your own words, why are both needed?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because if a = 0 it isn't really quadratic, so the discriminant condition doesn't give two roots; D > 0 is what forces two distinct real roots."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The closing check passed: the student accurately explained both the positive discriminant and the nonzero leading coefficient.",
+        "state": "Closing",
+        "response": "Nice work, you've got it. Great catching that extra constraint."
+      }
+    ]
+  },
+  {
+    "question_id": "cs_b09_01",
+    "domain": "computer_science",
+    "topic": "OS - Race conditions, mutexes, and semaphores",
+    "tutor_persona": "high_socratic",
+    "student_persona": "shortcut_seeker",
+    "test_student": "one_repair",
+    "problem": "Two threads, Thread A and Thread B, both execute the single line of code balance = balance + 10 on a shared variable balance initially set to 100, with no mutex or lock. A student argues that because balance = balance + 10 is a single line of code, it cannot be interrupted, so balance must always end up as 120. Explain why balance can actually end up as 110, and how a mutex prevents this.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "Can you just give me the answer? I don't get why a single line wouldn't end at 120."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student is anchored to the single-line atomicity misconception and asks for the answer directly; I should diagnose the smallest CPU-level step first.",
+        "state": "Diagnosis",
+        "response": "I can help, but first tell me: what does the CPU need to do with balance before it can add 10?"
+      },
+      {
+        "speaker": "student",
+        "text": "Ugh, fine. Load balance into a register, add 10, then store it back?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student can name the load/add/store pieces; now I need to see if they can trace those pieces across an interruption.",
+        "state": "Diagnosis",
+        "response": "Exactly the right pieces. Suppose Thread A loads 100, then the OS pauses A before it stores, and B runs next. What does B read and write?"
+      },
+      {
+        "speaker": "student",
+        "text": "B would also read 100, compute 110, and store 110."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The interruption schedule is understood through Thread B; next I need the student to follow Thread A's stale register.",
+        "state": "Diagnosis",
+        "response": "Right. When A wakes up, what value is sitting in A's register, and what does A store?"
+      },
+      {
+        "speaker": "student",
+        "text": "A still has 100, so it computes 110 and stores 110 again, wiping out B's update. That's how one +10 gets lost."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student traced the lost update correctly; now I need the mechanism that would stop B from jumping in mid-way.",
+        "state": "Diagnosis",
+        "response": "What would have to happen to B while A is between load and store so B can't read the old value?"
+      },
+      {
+        "speaker": "student",
+        "text": "I don't know, some kind of lock? Honestly can you just tell me the mutex part, this is taking forever."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student knows the term mutex but not the mechanism; a small hint about lock/unlock placement is appropriate before escalating further.",
+        "state": "Support",
+        "response": "Small hint: think lock() and unlock() around just that read-modify-write. If A is inside, where is B forced to wait—and what does it read after A leaves?"
+      },
+      {
+        "speaker": "student",
+        "text": "B waits at the lock until A stores 110 and unlocks; then B reads 110, adds 10, stores 120."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "All key steps are covered and the original final answer is verified, so I can ask for the general principle without stating it myself.",
+        "state": "Synthesis",
+        "response": "Nice. In your own words, what's the general rule here—not just this balance line?"
+      },
+      {
+        "speaker": "student",
+        "text": "Basically balance lines and stuff should use mutexes so compilers don't mess them up."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "That explanation is too specific and blames compilers; it misses high-level read-modify-write statements being non-atomic plus OS context-switch interleaving. I need to repair that single stumble.",
+        "state": "Support",
+        "response": "Close, but \"balance lines and compilers\" is too narrow—it's not only that line or a compiler quirk. What is it about read-modify-write and OS scheduling in general?"
+      },
+      {
+        "speaker": "student",
+        "text": "A high-level read-modify-write can become several CPU instructions, and if threads interleave around those without mutual exclusion, one update can be lost."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student repaired the core principle after one stumble; now I pose the provided transfer example to verify mastery.",
+        "state": "Synthesis",
+        "response": "Good. Try this: stock starts at 5. Thread 1 runs stock = stock - 2 and Thread 2 runs stock = stock - 1 concurrently without a mutex. What are all the possible final values of stock?"
+      },
+      {
+        "speaker": "student",
+        "text": "If they don't overlap, both orders end at 2. If both read 5 first, then final is 3 when Thread 1 writes last, or 4 when Thread 2 writes last. So 2, 3, or 4."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student completed the transfer example accurately after the single repaired stumble; the closing check has passed, so I can wrap up.",
+        "state": "Closing",
+        "response": "That's it—nice work. You've got race conditions and mutex basics down. Ready to try another one sometime?"
+      }
+    ]
+  }
+]

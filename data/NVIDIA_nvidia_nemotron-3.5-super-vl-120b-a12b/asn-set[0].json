@@ -1,0 +1,265 @@
+[
+  {
+    "question_id": "cs_b09_01",
+    "domain": "computer_science",
+    "topic": "OS - Race conditions, mutexes, and semaphores",
+    "tutor_persona": "low_socratic",
+    "student_persona": "misconception_holder",
+    "test_student": "none",
+    "problem": "Two threads, Thread A and Thread B, both execute the single line of code balance = balance + 10 on a shared variable balance initially set to 100, with no mutex or lock. A student argues that because balance = balance + 10 is a single line of code, it cannot be interrupted, so balance must always end up as 120. Explain why balance can actually end up as 110, and how a mutex prevents this.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "If both threads run balance = balance + 10 starting from 100, the answer has to be 120, right? It's just one line of code, so the CPU can't interrupt it halfway through."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student is voicing the common misconception that one high-level line equals one atomic CPU operation. I need to check whether they know how it compiles down to machine instructions before explaining further.",
+        "state": "Diagnosis",
+        "response": "Have you ever looked at what that line actually compiles down to at the CPU level?"
+      },
+      {
+        "speaker": "student",
+        "text": "I know it turns into machine code, but I figured each line still runs as one chunk before the OS switches threads."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student accepts compilation but still thinks a compiled line is indivisible. The gap is that they need to see the explicit load, add, and store steps.",
+        "state": "Support",
+        "response": "It compiles into separate steps: load balance into a register, add 10, then store it back. The OS can preempt between any of those."
+      },
+      {
+        "speaker": "student",
+        "text": "Okay, so load, add, store. But why would the scheduler switch right in the middle? Wouldn't it wait until the line finishes?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student understands the breakdown but misunderstands preemption timing. I need to walk through the interleaving schedule that produces 110.",
+        "state": "Support",
+        "response": "Thread A loads 100, then gets preempted. Thread B loads 100, adds 10, stores 110. When A resumes with stale 100, it adds 10 and stores 110, overwriting B, so the final balance is 110."
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, I see. A's update is lost because it worked from a stale value. So a mutex would stop that by making them take turns?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly identified the lost update and is asking about mutex. Time to explain lock and unlock around the critical section.",
+        "state": "Support",
+        "response": "Exactly. Wrap the read-modify-write in lock() and unlock(). Only one thread can be in the critical section at a time, so B waits until A stores 110, then reads 110 and stores 120."
+      },
+      {
+        "speaker": "student",
+        "text": "Got it. So with the mutex, balance always ends at 120 because they can't interleave."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has the correct final outcome with the mutex. Before Synthesis, I'll do a quick check that they can state why the single line is unsafe without a lock.",
+        "state": "Diagnosis",
+        "response": "Right. Can you say in your own words why the single line isn't safe without a lock?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because balance = balance + 10 isn't actually one CPU step, it's load, add, store, and without mutual exclusion another thread can change balance between the load and store, causing a lost update."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has reached the verified final answer and all key steps are covered. Ready for Synthesis to state the core principle and confirm it clicks.",
+        "state": "Synthesis",
+        "response": "The core principle is that high-level read-modify-write statements aren't atomic at the CPU level; without mutual exclusion like a mutex, OS context switches can interleave them and cause lost updates. Does that click?"
+      },
+      {
+        "speaker": "student",
+        "text": "Yes, it makes sense now. One line of code doesn't mean one atomic operation, and a mutex enforces mutual exclusion so threads don't overwrite each other."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student completed the closing check accurately, summarizing the core principle. Wrapping up.",
+        "state": "Closing",
+        "response": "Nice work! You've got it. Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "mat_b09_01",
+    "domain": "mental_ability",
+    "topic": "Pattern & Constraints - Clocks (angle between hands, overlap)",
+    "tutor_persona": "high_socratic",
+    "student_persona": "quick_learner",
+    "test_student": "clean_pass",
+    "problem": "At 3:40 on a standard 12-hour analog clock, a student claims the smaller angle between the hour hand and the minute hand is 150 degrees, reasoning that the hour hand is at 3 and the minute hand is at 8 (5 spaces apart, so 5 × 30° = 150°). Is the student correct? Find the exact smaller angle between the two hands at 3:40.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "At 3:40, the hour hand is at 3 and the minute hand is at 8. That's 5 spaces apart, so 5 × 30° = 150°. Is the student correct?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student is treating the hour hand as fixed on 3 (the common misconception) and hasn't verified the minute hand position mathematically. Need to diagnose current understanding before correcting.",
+        "state": "Diagnosis",
+        "response": "Where is the minute hand pointing at 40 minutes, and how many degrees from 12 o'clock is that?"
+      },
+      {
+        "speaker": "student",
+        "text": "It's pointing at the 8. Since each minute is 6 degrees, 40 × 6 = 240 degrees from 12."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly placed the minute hand at 240° (step 1 verified). Still holding the misconception that the hour hand stays fixed at 3. Need a minimal hint to elicit continuous movement.",
+        "state": "Support",
+        "response": "Does the hour hand stay exactly on the 3 for the full 40 minutes, or does it drift toward the 4?"
+      },
+      {
+        "speaker": "student",
+        "text": "It drifts toward the 4, but I’m not sure exactly how far it moves in 40 minutes."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student acknowledges movement but lacks the rate connection—a genuine knowledge gap. Provide a calibrated hint about how long it takes to cross one hour-mark.",
+        "state": "Support",
+        "response": "How long does it take the hour hand to travel from one number to the next, and how many degrees is that gap?"
+      },
+      {
+        "speaker": "student",
+        "text": "It takes 60 minutes to go from 3 to 4, and that gap is 30 degrees. So that's 0.5 degrees per minute."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student derived the rate correctly. Now needs to apply it to find the hour hand position at 3:40 (step 3).",
+        "state": "Support",
+        "response": "Starting from 90° at 3:00, how far past the 3 does the hour hand move in those 40 minutes?"
+      },
+      {
+        "speaker": "student",
+        "text": "40 × 0.5 = 20 degrees, so it’s at 90 + 20 = 110 degrees."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Hour hand position verified at 110° (step 3 complete). Minute hand is at 240°. Student hasn't yet computed the final difference or confirmed it's the smaller angle. Need to check if they can connect both positions.",
+        "state": "Diagnosis",
+        "response": "The minute hand is at 240° and the hour hand at 110°. What’s the angle between them, and is it already the smaller one?"
+      },
+      {
+        "speaker": "student",
+        "text": "240 minus 110 is 130 degrees. That's less than 180, so 130° is the smaller angle."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student reached the verified final answer of 130° and corrected the misconception. All key steps are covered. Ready to articulate the core principle in their own words.",
+        "state": "Synthesis",
+        "response": "You got it—130°, not 150°. In your own words, what’s the key principle about how both hands move on a clock?"
+      },
+      {
+        "speaker": "student",
+        "text": "Both hands move continuously. The minute hand moves 6 degrees per minute, and the hour hand moves 30 degrees per hour plus 0.5 degrees per minute."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student articulated the core principle accurately. Now pose the transfer example to verify mastery before closing.",
+        "state": "Synthesis",
+        "response": "Great summary. Here’s a check: what is the exact smaller angle between the hour hand and the minute hand at 2:30?"
+      },
+      {
+        "speaker": "student",
+        "text": "At 2:30, the minute hand is at 30 × 6 = 180°. The hour hand is at 2 × 30 + 30 × 0.5 = 75°. So the angle is 180 − 75 = 105°."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student solved the transfer example cleanly on the first try. Closing check passed.",
+        "state": "Closing",
+        "response": "Nice work—you’ve got it! Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "mat_b03_01",
+    "domain": "mental_ability",
+    "topic": "Quantitative Aptitude - Average speed and relative motion (trains/boats)",
+    "tutor_persona": "high_socratic",
+    "student_persona": "misconception_holder",
+    "test_student": "clean_pass",
+    "problem": "A boat travels 30 km upstream and 30 km downstream in a total of 5 hours. The speed of the current is 2 km/h. Let the speed of the boat in still water be x km/h. Form the equation for total time, solve for x, and then compute the average speed for the whole journey (total distance divided by total time). Explain why the average speed is not simply the arithmetic mean of upstream and downstream speeds.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I think the average speed should just be the speed in still water, x. Since the current helps downstream and hurts upstream equally, they cancel out, so the average is x. That means 60/x = 5, so x = 12 km/h."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student is applying the arithmetic mean misconception and jumping to x=12 without setting up time correctly. Need to diagnose their understanding of how time relates to each leg.",
+        "state": "Diagnosis",
+        "response": "Before averaging speeds, how would you write the actual time spent on each leg of the trip?"
+      },
+      {
+        "speaker": "student",
+        "text": "Time equals distance over speed. So upstream it's 30/(x-2) hours and downstream it's 30/(x+2) hours. Together they add up to 5 hours."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly set up the time equation using relative speeds. Ready to move to algebraic simplification.",
+        "state": "Support",
+        "response": "That's the right setup. Can you combine those two fractions into a single expression?"
+      },
+      {
+        "speaker": "student",
+        "text": "The common denominator is (x-2)(x+2). The numerator is 30(x+2) + 30(x-2), which simplifies to 60x. So 60x/(x²-4) = 5."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly combined the fractions. Next step is clearing the fraction and forming the quadratic equation.",
+        "state": "Support",
+        "response": "Good. What do you get when you clear the fraction and simplify?"
+      },
+      {
+        "speaker": "student",
+        "text": "Multiply both sides by (x²-4): 60x = 5(x²-4), so 60x = 5x² - 20. Divide by 5: 12x = x² - 4. Rearranging gives x² - 12x - 4 = 0."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student derived the quadratic correctly. Now they need to solve it and choose the physically meaningful root.",
+        "state": "Support",
+        "response": "You've got the quadratic. How would you solve it?"
+      },
+      {
+        "speaker": "student",
+        "text": "Using the quadratic formula: x = (12 ± √(144 + 16))/2 = (12 ± √160)/2 = (12 ± 4√10)/2 = 6 ± 2√10. Since 6 - 2√10 is negative, we take x = 6 + 2√10, about 12.32 km/h."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly found the still-water speed. Now they need to compute the actual average speed for the journey and confront the misconception.",
+        "state": "Support",
+        "response": "Now, what's the average speed for the whole 60 km journey?"
+      },
+      {
+        "speaker": "student",
+        "text": "Total distance is 60 km and total time is 5 hours, so average speed is 60/5 = 12 km/h. That's not the same as x ≈ 12.32, so my first idea was wrong."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student reached the correct final answer and recognized the discrepancy. Ready to articulate the core principle about harmonic vs arithmetic mean.",
+        "state": "Synthesis",
+        "response": "Can you explain in your own words why the average speed isn't just the arithmetic mean of the upstream and downstream speeds?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because the boat spends more time going slower upstream than faster downstream. With equal distances, you need the harmonic mean, 2ab/(a+b), not (a+b)/2. That's why the average speed is 12 km/h instead of about 12.32."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student articulated the core principle correctly. Now I need to pose the transfer example to verify mastery before closing.",
+        "state": "Synthesis",
+        "response": "Excellent. Let's try a similar one: A boat travels 30 km upstream and 30 km downstream in a total of 4 hours. The speed of the current is 3 km/h. Find the still-water speed and the journey average speed."
+      },
+      {
+        "speaker": "student",
+        "text": "Average speed is total distance over total time: 60/4 = 15 km/h. Letting y be the still-water speed, the time equation is 30/(y-3) + 30/(y+3) = 4. Solving that gives y = 9 km/h. So still-water speed is 9 km/h and average speed is 15 km/h."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student solved the transfer example cleanly on the first try, matching the expected answers. The closing check has passed.",
+        "state": "Closing",
+        "response": "Nice work! You've got it. Ready to try another one?"
+      }
+    ]
+  }
+]

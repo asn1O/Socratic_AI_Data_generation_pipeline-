@@ -1,0 +1,729 @@
+[
+  {
+    "question_id": "cs_b07_01",
+    "domain": "computer_science",
+    "topic": "DSA - Hashing, collisions, and load factor",
+    "tutor_persona": "high_socratic",
+    "student_persona": "misconception_holder",
+    "test_student": "one_repair",
+    "problem": "A hash table of fixed size m = 10 uses chaining to resolve collisions. After inserting 7 distinct keys the table contains three chains of lengths 1, 2 and 4 (the remaining slots empty). Calculate the current load factor. Then explain why a further insertion that lands in the longest chain increases the expected search cost more than an insertion that lands in an empty slot, and state the conventional load-factor threshold at which most implementations trigger rehashing.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I think the load factor is the number of occupied slots divided by table size, so 3/10 = 0.3. And chaining can handle any load factor, right?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student shows misconception about load factor definition (occupied slots vs n/m) and believes chaining has no performance limit. Need to elicit correct definition.",
+        "state": "Diagnosis",
+        "response": "What does load factor actually represent in a hash table with chaining?"
+      },
+      {
+        "speaker": "student",
+        "text": "Isn't it how full the table is? Like how many slots are used?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student still equates load factor with fraction of occupied slots. Guide toward total keys inserted and average chain length.",
+        "state": "Support",
+        "response": "How many keys have we inserted total, and how does that relate to the average chain length?"
+      },
+      {
+        "speaker": "student",
+        "text": "We inserted 7 keys. So average chain length would be 7/10 = 0.7? But there are only 3 chains..."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student computes 7/10 but is confused by chain count. Confirm load factor = n/m.",
+        "state": "Support",
+        "response": "Exactly, load factor α = n/m = 7/10 = 0.7. It's the average number of keys per slot, not the fraction of occupied slots."
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, so load factor is 0.7. Got it."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has correct load factor. Now need to address insertion effect on longest chain vs empty slot.",
+        "state": "Diagnosis",
+        "response": "Now, if we insert another key that lands in the longest chain (length 4), what happens to that chain's length and the search cost for keys in that slot?"
+      },
+      {
+        "speaker": "student",
+        "text": "The chain becomes length 5. But since chaining handles collisions, the search cost increase is minimal, right? It's just one more element to check."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student underestimates cost increase. Need to compare with insertion into empty slot.",
+        "state": "Support",
+        "response": "Compare that to inserting into an empty slot: the new chain length is 1. Which insertion raises the average search cost more?"
+      },
+      {
+        "speaker": "student",
+        "text": "Inserting into the longest chain makes that chain longer, so searches for keys in that slot take more steps. Inserting into empty slot adds a chain of length 1, which doesn't affect existing chains. So the longest chain insertion increases average cost more."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly explains the difference. Now ask about rehash threshold.",
+        "state": "Diagnosis",
+        "response": "Good. At what load factor do most implementations decide to rehash to keep search times acceptable?"
+      },
+      {
+        "speaker": "student",
+        "text": "Maybe when load factor reaches 1? Since chaining can handle it?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student thinks threshold is 1. Guide to typical 0.7–0.75 threshold.",
+        "state": "Support",
+        "response": "Typical implementations rehash earlier, around 0.7–0.75, to bound the expected chain length. Why might they not wait until α = 1?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because even with chaining, long chains mean slower searches. So they rehash at 0.75 to keep chains short."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student solved problem and covered key steps. Ready to articulate core principle.",
+        "state": "Synthesis",
+        "response": "Can you summarize the core principle linking load factor, search cost, and rehashing in your own words?"
+      },
+      {
+        "speaker": "student",
+        "text": "Load factor is n/m, and when it gets high, searches get slower, so we rehash at 0.75."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student's summary is vague, missing linear growth under uniform hashing. Repair by prompting for that connection.",
+        "state": "Support",
+        "response": "That's the idea, but can you include how expected search cost relates to α under uniform hashing?"
+      },
+      {
+        "speaker": "student",
+        "text": "Under uniform hashing, the expected chain length is α, so expected search cost grows linearly with α. Rehashing when α exceeds about 0.75 keeps that cost bounded."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student articulated core principle correctly. Now pose transfer example.",
+        "state": "Synthesis",
+        "response": "Great. Now, same table size 10, after 9 insertions the longest chain has length 5. What's the load factor and would a typical implementation rehash before the next insertion?"
+      },
+      {
+        "speaker": "student",
+        "text": "Load factor = 9/10 = 0.9. Since 0.9 > 0.75, it would have already rehashed."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student completed closing check accurately. Wrapping up.",
+        "state": "Closing",
+        "response": "Nice work! You've got a solid grasp of load factor and rehashing. Ready for another problem?"
+      }
+    ]
+  },
+  {
+    "question_id": "civ_b02_01",
+    "domain": "civics",
+    "topic": "CBSE 9-10 - Power sharing (Belgium vs Sri Lanka case studies)",
+    "tutor_persona": "high_socratic",
+    "student_persona": "careless_executor",
+    "test_student": "one_repair",
+    "problem": "Both Belgium and Sri Lanka are democracies with diverse linguistic communities, yet Belgium avoided civil war while Sri Lanka faced decades of violent conflict. Why did Sri Lanka's strictly majoritarian approach—despite being backed by a democratic majority—undermine national unity, whereas Belgium's complex power-sharing arrangement preserved it?",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I get that both are democracies with different language groups, but why did Sri Lanka end up in civil war while Belgium didn't? Isn't democracy just majority rule? So if the majority wants something, it should be fine, right?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student shows common misconception that majority rule is inherently fair and stable; need to first establish demographic context.",
+        "state": "Diagnosis",
+        "response": "Good question. Let's start by mapping out the main language communities in each country. Can you describe the linguistic breakdown in Belgium and Sri Lanka?"
+      },
+      {
+        "speaker": "student",
+        "text": "Belgium has Dutch speakers (about 60%) and French speakers (40%), with Dutch majority nationally but French majority in Brussels. Sri Lanka has Sinhalese speakers (around 75%) and Tamil speakers (around 25%)."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly identified demographics; now need to elicit Sri Lanka's majoritarian policies.",
+        "state": "Diagnosis",
+        "response": "Exactly. Now, what specific policies did Sri Lanka adopt after independence that favored the Sinhalese majority?"
+      },
+      {
+        "speaker": "student",
+        "text": "They passed the Sinhala Only Act in 1956 making Sinhala the sole official language. Then they gave preferences in university admissions and government jobs to Sinhalese, and made Buddhism the state religion."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student listed policies; now guide to analyze impact on Tamil trust.",
+        "state": "Support",
+        "response": "How do you think those policies affected the Tamil community's trust in democratic institutions?"
+      },
+      {
+        "speaker": "student",
+        "text": "Tamils felt marginalized and lost faith in the system, which eventually led to violent conflict. But the policies were passed by a democratic majority, so technically they were legitimate, weren't they?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student recognizes alienation but still holds misconception; need to contrast with Belgium's approach.",
+        "state": "Diagnosis",
+        "response": "That's a crucial tension. What did Belgium do differently to accommodate both Dutch and French speakers?"
+      },
+      {
+        "speaker": "student",
+        "text": "Belgium amended its constitution to guarantee equal Dutch and French ministers in the central government, created autonomous regional governments for Flanders and Wallonia, ensured equal representation in Brussels, and set up community governments for cultural and language issues."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student described Belgium's model; now guide to synthesize why power sharing works.",
+        "state": "Support",
+        "response": "Given these two cases, why do you think power sharing helps preserve unity in a diverse democracy?"
+      },
+      {
+        "speaker": "student",
+        "text": "Power sharing gives minorities a stake in governance, so they don't feel forced to rebel. It's practical because it prevents conflict, and it's morally right because everyone deserves a say in how they're governed."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has covered all key steps and articulated the final answer; now ask for core principle.",
+        "state": "Synthesis",
+        "response": "Can you summarize the main principle that explains why Belgium's approach worked and Sri Lanka's failed?"
+      },
+      {
+        "speaker": "student",
+        "text": "Majority rule is dangerous, power sharing is safe."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student's articulation is vague; need to refine to capture both prudential and moral dimensions.",
+        "state": "Support",
+        "response": "You're on the right track. The principle involves both the risk of unchecked majority rule alienating minorities and the value of inclusive power sharing for building trust. Can you phrase that more precisely?"
+      },
+      {
+        "speaker": "student",
+        "text": "In a diverse democracy, unchecked majority rule alienates minorities and destabilizes the state, while power sharing gives all groups a stake, building mutual trust and long-term unity."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student articulated core principle correctly; now pose transfer example to verify mastery.",
+        "state": "Synthesis",
+        "response": "Let's test this with a new scenario: A newly formed country has two major linguistic groups: Group A makes up 70% of the national population, while Group B makes up 30% overall but 75% of the capital city. If the government proposes making Group A's language the sole official language to keep administration simple, what risk does this create and what power-sharing adjustment would address it?"
+      },
+      {
+        "speaker": "student",
+        "text": "Making Group A's language the sole official language risks alienating Group B and could spark ethnic tension or conflict. A power-sharing adjustment would recognize both languages officially and grant Group B regional or cultural autonomy, like equal representation in the capital's government."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student completed transfer example accurately; closing check passed.",
+        "state": "Closing",
+        "response": "Nice, you've got it! Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "cs_b03_01",
+    "domain": "computer_science",
+    "topic": "DBMS - ACID properties and transaction anomalies",
+    "tutor_persona": "high_socratic",
+    "student_persona": "misconception_holder",
+    "test_student": "one_repair",
+    "problem": "Consider two concurrent transactions on a bank account with initial balance 1000: T1 reads the balance, adds 200 and writes back; T2 reads the same balance, subtracts 100 and writes back. Both commit. Describe the possible interleaving that produces a lost-update anomaly, state the final balance that results, identify which ACID property is violated, and explain how a locking-based concurrency-control mechanism restores that property.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I think this is a dirty read because T2 reads the balance before T1 commits, so T2 sees uncommitted data."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student misidentifies the anomaly as a dirty read; need to elicit the actual interleaving to diagnose the lost-update scenario.",
+        "state": "Diagnosis",
+        "response": "Can you walk me through a possible order of operations for T1 and T2, showing when each reads and writes?"
+      },
+      {
+        "speaker": "student",
+        "text": "Sure. T1 reads 1000, then T2 reads 1000, then T1 writes 1200, then T2 writes 900."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student produced a correct non-serial interleaving but hasn't yet identified the resulting anomaly or final balance.",
+        "state": "Support",
+        "response": "Good. What final balance does that leave in the account?"
+      },
+      {
+        "speaker": "student",
+        "text": "The final balance would be 900."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student computed the correct lost-update final balance; now need to identify which ACID property is violated.",
+        "state": "Diagnosis",
+        "response": "Right. Which ACID property is violated when one transaction's update gets overwritten like this?"
+      },
+      {
+        "speaker": "student",
+        "text": "I'd say Atomicity, because the update from T1 is lost."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student confuses Atomicity with Isolation; need to guide toward the property that governs interference between concurrent transactions.",
+        "state": "Support",
+        "response": "Atomicity guarantees all-or-nothing for a single transaction. Here each transaction commits successfully. What property deals with interference between concurrent transactions?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, Isolation. Because they aren't isolated from each other."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly identified Isolation; now need to explain how locking restores it.",
+        "state": "Diagnosis",
+        "response": "Exactly. How would a locking-based concurrency control, like strict two-phase locking, prevent this lost update?"
+      },
+      {
+        "speaker": "student",
+        "text": "Strict 2PL would make T1 lock the account, do its read and write, commit, then release; T2 would wait and then do its read and write, so the final balance would be 1100."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has solved the original problem and explained locking; ready to articulate the core principle.",
+        "state": "Synthesis",
+        "response": "Great. In your own words, what's the general principle that guarantees correct behavior when transactions run concurrently?"
+      },
+      {
+        "speaker": "student",
+        "text": "Isolation means transactions don't see each other's intermediate states."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student's articulation is vague and misses the serializability aspect; need to refine the core principle.",
+        "state": "Support",
+        "response": "Close, but can you tie it to the idea that concurrent transactions should appear to execute serially, so anomalies like lost updates can't happen?"
+      },
+      {
+        "speaker": "student",
+        "text": "Right, Isolation ensures serializable execution, so lost updates are prevented."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student articulated the core principle correctly; now pose the transfer example to verify mastery.",
+        "state": "Synthesis",
+        "response": "Perfect. Now consider the same two transactions but T1 multiplies the balance by 1.1 and T2 subtracts 50. What's a possible lost-update final balance, and which property is still violated?"
+      },
+      {
+        "speaker": "student",
+        "text": "If T1 reads 1000, T2 reads 1000, T1 writes 1100, T2 writes 950, final could be 950 or 1100 instead of correct 1050. Isolation is violated."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student completed the closing check accurately; wrapping up.",
+        "state": "Closing",
+        "response": "Nice work! You've got a solid handle on lost updates and isolation. Ready for another?"
+      }
+    ]
+  },
+  {
+    "question_id": "phy_b08_01",
+    "domain": "physics",
+    "topic": "CBSE 9-12 - Ray optics (mirrors, lenses, total internal reflection)",
+    "tutor_persona": "low_socratic",
+    "student_persona": "quick_learner",
+    "test_student": "none",
+    "problem": "A student claims that a concave mirror and a convex lens always form real images, and that a ray of light travelling through glass will always refract out when it reaches an air boundary. Examine these claims using the following independent situations. First, an object is placed 10 cm in front of a concave mirror with focal length 15 cm. Second, the same object is placed 10 cm in front of a convex lens with focal length 15 cm. Use the Cartesian sign convention to determine the image position and nature in each case. Finally, a ray travelling inside glass of refractive index 1.5 strikes a glass-air boundary at 45° to the normal. Determine whether it refracts out or undergoes total internal reflection, and explain why.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I thought concave mirrors and convex lenses always give real images because they converge light. And for the glass-air thing, I'm not sure but maybe light always refracts out? Let's see."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student voiced the common misconception that converging devices always form real images and is unsure about total internal reflection. Need to check familiarity with mirror formula and sign convention before proceeding.",
+        "state": "Diagnosis",
+        "response": "Let's test those claims. First, do you remember the mirror formula and the Cartesian sign convention for a concave mirror?"
+      },
+      {
+        "speaker": "student",
+        "text": "Mirror formula is 1/f = 1/v + 1/u. For concave mirror, focal length is negative, object distance negative. So f = -15 cm, u = -10 cm."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly recalled the mirror formula and sign convention. Ready to apply it to find the image distance.",
+        "state": "Support",
+        "response": "Exactly. Plug those in: 1/(-15) = 1/v + 1/(-10). Solve for v."
+      },
+      {
+        "speaker": "student",
+        "text": "1/v = -1/15 + 1/10 = 1/30, so v = +30 cm. Positive means virtual image behind the mirror."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly computed v = +30 cm and identified the image as virtual. Confirm understanding before moving to the lens.",
+        "state": "Diagnosis",
+        "response": "Correct, virtual and erect. Now for the convex lens: lens formula is 1/f = 1/v - 1/u. Focal length positive for converging lens, so f = +15 cm, u = -10 cm. Want to solve?"
+      },
+      {
+        "speaker": "student",
+        "text": "1/15 = 1/v - 1/(-10) => 1/v = 1/15 - 1/10 = -1/30, so v = -30 cm. Negative means virtual on object's side."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly applied the lens formula and sign convention, obtaining v = -30 cm (virtual). Ready to address the glass-air boundary.",
+        "state": "Support",
+        "response": "Right, both give virtual, erect images magnified 3 times. Now the glass-air boundary: light goes from glass (n=1.5) to air (n=1). What's the critical angle?"
+      },
+      {
+        "speaker": "student",
+        "text": "sin C = 1/1.5 = 2/3, so C ≈ 41.8°."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly calculated the critical angle. Need to guide comparison with the incidence angle.",
+        "state": "Diagnosis",
+        "response": "And the incidence angle is 45°. What happens?"
+      },
+      {
+        "speaker": "student",
+        "text": "45° > 41.8°, so total internal reflection occurs."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly concluded total internal reflection. All key steps are solved; now summarize the core principle.",
+        "state": "Support",
+        "response": "Exactly. So the claims are false: converging devices can form virtual images when the object is inside the focal length, and TIR only happens above the critical angle."
+      },
+      {
+        "speaker": "student",
+        "text": "Got it. So image nature depends on object position relative to focus, and TIR needs denser-to-rarer plus angle > critical angle."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has solved all parts and articulated the core principle accurately. Ready to formalize the synthesis and check retention.",
+        "state": "Synthesis",
+        "response": "That's the core principle. Can you summarize it in your own words to make sure it's solid?"
+      },
+      {
+        "speaker": "student",
+        "text": "Sure. Whether a mirror or lens forms a real or virtual image depends on where the object is placed relative to the focal point, not just on the device being converging. And total internal reflection only occurs when light travels from a denser medium to a rarer one and the angle of incidence exceeds the critical angle."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student completed the closing check accurately, demonstrating solid grasp of the core principle. Wrapping up.",
+        "state": "Closing",
+        "response": "Perfect. You've nailed it. Ready for another problem?"
+      }
+    ]
+  },
+  {
+    "question_id": "phy_b11_01",
+    "domain": "physics",
+    "topic": "CBSE 9-12 - Rotational motion, torque, and moment of inertia",
+    "tutor_persona": "high_socratic",
+    "student_persona": "shortcut_seeker",
+    "test_student": "one_repair",
+    "problem": "Two flywheels have the same mass of 2 kg and radius of 0.5 m. Flywheel A is a uniform solid disc, while flywheel B is a thin ring. Both rotate about an axle passing through their centres and perpendicular to their planes. A tangential force of 4 N is applied at the rim of each flywheel. Calculate the torque and angular acceleration produced in each case. Would applying the same 4 N force radially towards the centre instead produce the same rotational effect? Explain why the two flywheels respond differently despite having identical masses and radii. Assume friction is negligible.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "Can you just tell me the torque and angular acceleration for each flywheel? And why they're different?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student asks for the answer directly, indicating a desire to skip reasoning; need to diagnose their understanding of torque first.",
+        "state": "Diagnosis",
+        "response": "Before we calculate, how would you determine the torque produced by a force applied at the rim of a flywheel?"
+      },
+      {
+        "speaker": "student",
+        "text": "Torque is force times radius, so 4 N * 0.5 m = 2 Nm for both. That's easy."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly computes torque magnitude for tangential force but hasn't addressed the radial case; need to check if they grasp the role of force direction.",
+        "state": "Diagnosis",
+        "response": "Right for a tangential force. But the problem also asks about a radial force. What changes when the force points toward the center?"
+      },
+      {
+        "speaker": "student",
+        "text": "If it's radial, the force goes through the center, so torque should be zero. But is that because the angle is zero?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student recognizes radial force gives zero torque but is unsure about the angle; a minimal hint about τ = rF sinθ will confirm.",
+        "state": "Support",
+        "response": "Exactly. Torque is rF sinθ. What's θ for a radial force?"
+      },
+      {
+        "speaker": "student",
+        "text": "Zero degrees, sin0 = 0, so torque = 0. So radial force produces no rotation."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has handled torque; now need to diagnose their understanding of moment of inertia and whether they hold the common misconception.",
+        "state": "Diagnosis",
+        "response": "Good. Now both flywheels have the same mass and radius. Do they have the same moment of inertia?"
+      },
+      {
+        "speaker": "student",
+        "text": "I'd think so, same mass and same radius means same moment of inertia, right?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student assumes same mass and radius imply same moment of inertia, revealing the common misconception; provide a hint about the formulas for disc and ring.",
+        "state": "Support",
+        "response": "Not necessarily. Moment of inertia depends on how mass is distributed. For a solid disc it's ½MR², for a thin ring it's MR². Can you compute each?"
+      },
+      {
+        "speaker": "student",
+        "text": "Disc: 0.5 * 2 * 0.5² = 0.25 kg·m². Ring: 2 * 0.5² = 0.5 kg·m²."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student computed moments of inertia correctly; next step is to apply τ = Iα to find angular accelerations.",
+        "state": "Diagnosis",
+        "response": "Correct. With the same torque of 2 N·m, what are the angular accelerations?"
+      },
+      {
+        "speaker": "student",
+        "text": "α = τ/I. Disc: 2/0.25 = 8 rad/s². Ring: 2/0.5 = 4 rad/s²."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student found the angular accelerations; now guide them to explain the difference in terms of mass distribution.",
+        "state": "Support",
+        "response": "Right. Why does the ring have half the angular acceleration even though mass and radius are identical?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because the ring's mass is all at the rim, farther from the axis, so its moment of inertia is larger."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has solved the problem and explained the difference; ready to articulate the core principle connecting torque, moment of inertia, and angular acceleration.",
+        "state": "Synthesis",
+        "response": "Perfect. Can you state the core principle that connects torque, moment of inertia, and angular acceleration?"
+      },
+      {
+        "speaker": "student",
+        "text": "Torque causes angular acceleration, and moment of inertia resists it. The distribution of mass matters."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student's articulation of the core principle is vague, missing the equation τ = Iα and the explicit dependence on mass distribution; provide a targeted hint to refine it.",
+        "state": "Support",
+        "response": "That's the idea. Try to include the specific relationship τ = Iα and that moment of inertia depends on how mass is distributed relative to the rotation axis."
+      },
+      {
+        "speaker": "student",
+        "text": "The net torque equals moment of inertia times angular acceleration (τ = Iα), and moment of inertia depends on the mass distribution relative to the axis."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student now states the core principle accurately; pose the transfer example to verify mastery.",
+        "state": "Synthesis",
+        "response": "Great. Now apply that: A solid disc of mass 4 kg and radius 0.5 m experiences a tangential torque of 2 N·m about its central axis. What angular acceleration does it acquire?"
+      },
+      {
+        "speaker": "student",
+        "text": "I = ½ * 4 * 0.5² = 0.5 kg·m². α = τ/I = 2/0.5 = 4 rad/s²."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student solved the transfer example correctly, demonstrating mastery; wrap up the session.",
+        "state": "Closing",
+        "response": "Nice, you've got it! Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "cs_b03_01",
+    "domain": "computer_science",
+    "topic": "DBMS - ACID properties and transaction anomalies",
+    "tutor_persona": "high_socratic",
+    "student_persona": "struggling_learner",
+    "test_student": "clean_pass",
+    "problem": "Consider two concurrent transactions on a bank account with initial balance 1000: T1 reads the balance, adds 200 and writes back; T2 reads the same balance, subtracts 100 and writes back. Both commit. Describe the possible interleaving that produces a lost-update anomaly, state the final balance that results, identify which ACID property is violated, and explain how a locking-based concurrency-control mechanism restores that property.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I'm not sure how to start. I think maybe the problem is about dirty reads? But I'm confused about what interleaving means."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student mentions dirty read misconception and is unsure about interleaving; need to elicit their understanding of operation ordering first.",
+        "state": "Diagnosis",
+        "response": "Let's start by thinking about the order of operations. Can you describe a possible sequence where T1 and T2 both read the initial balance before either writes?"
+      },
+      {
+        "speaker": "student",
+        "text": "Okay, so T1 reads 1000, then T2 reads 1000, then T1 adds 200 and writes 1200, then T2 subtracts 100 and writes 900. Is that right?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly identified a non-serial interleaving; now need to guide them to compute the resulting balance and see the lost update.",
+        "state": "Support",
+        "response": "Yes, that's one non-serial interleaving. What final balance does that produce, and how does it compare to the expected 1100?"
+      },
+      {
+        "speaker": "student",
+        "text": "The final balance is 900. That's not 1100, so something's wrong. But wait, could it also be 1200 if T2 writes first?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student recognizes final balance 900 and the symmetric case; now need to connect this to the lost-update anomaly and identify the violated ACID property.",
+        "state": "Support",
+        "response": "Exactly, the final balance could be 900 or 1200 depending on order. In either case, one transaction's update is lost. Which ACID property is violated when concurrent transactions overwrite each other's results?"
+      },
+      {
+        "speaker": "student",
+        "text": "Is it Atomicity? Because the transactions don't seem atomic together?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student misidentifies Atomicity (common misconception); need to redirect to Isolation by clarifying the difference.",
+        "state": "Support",
+        "response": "Atomicity ensures each transaction is all-or-nothing individually. Here each transaction commits successfully. The problem is that they interfere with each other. What property guarantees transactions don't see each other's intermediate states?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, Isolation? Because they aren't isolated from each other's reads and writes."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly identified Isolation; now need to explore how locking restores it.",
+        "state": "Diagnosis",
+        "response": "Right, Isolation is violated. How would a locking-based concurrency control mechanism prevent this interleaving?"
+      },
+      {
+        "speaker": "student",
+        "text": "Maybe locks on the account? Like T1 locks the account, does its read and write, then releases, then T2 goes? That would force serial order."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student describes basic locking; need to guide them to strict two-phase locking and the resulting correct balance.",
+        "state": "Support",
+        "response": "Yes, strict two-phase locking would require a transaction to hold exclusive locks until commit, forcing a serializable schedule. What would the correct final balance be then?"
+      },
+      {
+        "speaker": "student",
+        "text": "If they run serially, either T1 then T2 gives 1100, or T2 then T1 gives 1100. So correct final balance is 1100."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has reached the verified final answer and covered all key steps; ready to articulate the core principle.",
+        "state": "Synthesis",
+        "response": "Great. Now can you summarize in your own words the core principle that explains why this anomaly occurs and how locking fixes it?"
+      },
+      {
+        "speaker": "student",
+        "text": "The Isolation property means concurrent transactions should appear to run one at a time. When it's violated, one transaction can overwrite another's update because it read stale data. Locking enforces isolation by making transactions wait, so they run serially and the final result is correct."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student articulated the core principle well; now pose the transfer example to verify mastery.",
+        "state": "Synthesis",
+        "response": "Perfect. Let's test that understanding: Same two transactions but now T1 multiplies the balance by 1.1 and T2 subtracts 50. What is a possible lost-update final balance, and which property is still violated?"
+      },
+      {
+        "speaker": "student",
+        "text": "If both read 1000, T1 writes 1100, T2 writes 950, final could be 950 or 1100 instead of correct 1050. Isolation is still violated."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student solved the transfer example correctly on the first try; closing check passed.",
+        "state": "Closing",
+        "response": "Nice, you've got it! Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "math_b03_01",
+    "domain": "mathematics",
+    "topic": "CBSE 9-12 - Applications of derivatives (maxima, minima, rates)",
+    "tutor_persona": "high_socratic",
+    "student_persona": "struggling_learner",
+    "test_student": "clean_pass",
+    "problem": "A rectangular field is to be fenced on three sides with a total of 240 m of fencing; the fourth side is along a straight river and needs no fence. Let the side parallel to the river be of length x metres. Express the area A as a function of x, find the critical points by differentiation, and determine the dimensions that maximize the enclosed area. Justify why the critical point is a maximum.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I'm not sure how to start. The problem says a rectangular field fenced on three sides with 240 m of fencing, the fourth side is a river. Let the side parallel to the river be x. I think the perimeter is 2x + 2y = 240, but that uses four sides. I'm confused."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student recognizes a rectangle but incorrectly assumes fencing covers all four sides, revealing the common misconception about the constraint. Need to diagnose their understanding of the three-side condition.",
+        "state": "Diagnosis",
+        "response": "Right, the river side needs no fence. So only three sides use the 240 m. Which sides are those, and how would you express their total length in terms of x and the other dimension?"
+      },
+      {
+        "speaker": "student",
+        "text": "Okay, so the side parallel to the river is x. The other two sides are perpendicular to the river, each of length y. So the fencing used is x + 2y = 240."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly identifies the three sides and writes the constraint x + 2y = 240. Ready to move to expressing area as a function of x.",
+        "state": "Support",
+        "response": "Good. Now solve that constraint for y, then write the area A = x * y solely in terms of x."
+      },
+      {
+        "speaker": "student",
+        "text": "So y = (240 - x)/2. Then area A = x * (240 - x)/2. That simplifies to A = 120x - x^2/2."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly derived the area function A(x) = 120x - x^2/2. Next step is differentiation to find critical points.",
+        "state": "Support",
+        "response": "Exactly. Now differentiate A with respect to x and set the derivative equal to zero to find critical points."
+      },
+      {
+        "speaker": "student",
+        "text": "Derivative A' = 120 - x. Setting to zero gives x = 120."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly found the critical point x = 120. Need to verify it's a maximum using the second derivative test.",
+        "state": "Support",
+        "response": "Great. What is the second derivative A''(x), and what does its sign tell you about x = 120?"
+      },
+      {
+        "speaker": "student",
+        "text": "A'' = -1, which is negative, so the critical point is a maximum."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly applied the second derivative test. Now need the corresponding depth y and the maximum area.",
+        "state": "Support",
+        "response": "Perfect. Now find the other dimension y when x = 120, and compute the maximum area."
+      },
+      {
+        "speaker": "student",
+        "text": "y = (240 - 120)/2 = 60. So dimensions are 120 m by 60 m, and maximum area = 120 * 60 = 7200 m²."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has reached the verified final answer with sound reasoning. Ready for synthesis: ask them to articulate the general principle.",
+        "state": "Synthesis",
+        "response": "Well done. In your own words, what is the general approach for maximizing a quantity subject to a linear constraint like this?"
+      },
+      {
+        "speaker": "student",
+        "text": "You express the quantity to maximize as a function of one variable using the constraint, differentiate, set derivative to zero to find critical points, and use the second derivative test to confirm it's a maximum."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student articulated the core principle correctly. Now pose the transfer example to verify mastery.",
+        "state": "Synthesis",
+        "response": "Exactly. Let's test that principle: same problem but with only 180 m of fencing available. What are the maximizing dimensions?"
+      },
+      {
+        "speaker": "student",
+        "text": "Constraint: x + 2y = 180, so y = (180 - x)/2. Area A = x(180 - x)/2 = 90x - x^2/2. Derivative A' = 90 - x, set to zero gives x = 90. Second derivative -1 < 0, so max. Then y = (180 - 90)/2 = 45. Dimensions: 90 m by 45 m."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student solved the transfer example cleanly on the first try, demonstrating mastery. Closing the session.",
+        "state": "Closing",
+        "response": "Nice work! You've got it. Ready to try another one?"
+      }
+    ]
+  }
+]

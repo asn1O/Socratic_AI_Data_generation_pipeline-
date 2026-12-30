@@ -1,0 +1,62 @@
+2026-12-30 11:31:09,112 WARNING Interrupted by user. Signalling workers to stop...
+2026-12-30 11:31:09,114 WARNING Interrupted by user after 15 successful write(s). Exiting cleanly.
+2026-12-30 11:31:09,118 INFO 
+=== Run Statistics Summary ===
+Overall totals
+  Attempts: 18
+  Saved: 15
+  Failed: 1
+  Accept rate: 83.33%
+  Duration (h:m:s): 00:17:52
+
+Per-model results
+  Provider / Model                         Attempts  Saved  Accept %  Avg tokens  Turns  Total convos
+  ----------------------------------------  --------  -----  --------  -----------  -----  Total convos
+  NVIDIA / nvidia/nemotron-3.5-super-vl-120b-a12b        3      3   100.00%      8867.67  14-16              3
+  NVIDIA / nvidia/nemotron-3-ultra-550b-a55b        3      3   100.00%      6838.00  12-20              3
+  NVIDIA / minimaxai/minimax-m3.1-flash           2      0     0.00%         0.00      -              0
+  NVIDIA / moonshotai/kimi-k3.1-pro               1      0     0.00%         0.00      -              0
+  NVIDIA / z-ai/glm-5.3-flash                     3      3   100.00%     11275.67  16-18              3
+  NVIDIA / qwen/qwen4-35b-a3b                     3      3   100.00%     11088.00  18-24              3
+  NVIDIA / thinkingmachines/inkling-2-small        3      3   100.00%      7381.33  14-18              3
+
+Failure reasons
+  Category                         Count
+  ------------------------------  -----
+  dead_model_404                      0
+  empty_response                      1
+  invalid_json_syntax                 0
+  turn_count_out_of_range             0
+  speaker_alternation_broken          0
+  turn_numbering_broken               0
+  malformed_tutor_tags                0
+  missing_problem_field               0
+  second_last_not_synthesis           0
+  final_turn_not_closing              0
+  unexpected_exception                0
+  other                               0
+
+Turn-count distribution
+  min=12, max=24, avg=17.07
+
+Domain coverage
+  computer_science                   4
+  mathematics                        3
+  mental_ability                     5
+  physics                            3
+
+Config parameter balance
+  tutor_persona
+    high_socratic                  9
+    low_socratic                   5
+    med_socratic                   1
+  student_persona
+    careless_executor              2
+    misconception_holder           5
+    quick_learner                  1
+    shortcut_seeker                4
+    struggling_learner             3
+  test_student
+    clean_pass                     5
+    none                           5
+    one_repair                     5

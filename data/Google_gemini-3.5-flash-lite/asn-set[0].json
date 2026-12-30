@@ -1,0 +1,113 @@
+[
+  {
+    "question_id": "cs_b01_01",
+    "domain": "computer_science",
+    "topic": "DBMS - Normalization (1NF, 2NF, 3NF, BCNF)",
+    "tutor_persona": "high_socratic",
+    "student_persona": "shortcut_seeker",
+    "test_student": "one_repair",
+    "problem": "Consider the relation ENROLMENT(StudentID, CourseID, InstructorID, StudentName, Grade). Assume every attribute contains atomic values. The stated functional dependencies are: StudentID → StudentName; (StudentID, CourseID) → InstructorID; (StudentID, CourseID) → Grade; and InstructorID → CourseID. Assume there are no additional independent functional dependencies. In this system, each instructor teaches only one course, and each student-course enrolment has one assigned instructor. Determine the candidate keys and the highest normal form of the original relation. Then propose a lossless decomposition into BCNF relations, explaining whether that decomposition preserves all the original functional dependencies without requiring joins.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "Can you just give me the final answer and the BCNF decomposition for this normalization problem? There's too much to figure out here."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student wants a shortcut and the direct answer without working through the problem. Per Socratic Inquiry, I need to redirect this into a small, concrete first step by asking them to look at the given functional dependencies.",
+        "state": "Diagnosis",
+        "response": "I'd love to help you get there, but let's build it step by step so it makes sense. Looking at the functional dependencies provided, what attributes do you think can uniquely identify all the other attributes in the relation?"
+      },
+      {
+        "speaker": "student",
+        "text": "I guess StudentID and CourseID together can determine everything, right? Since they cover the course and the student's grade and instructor."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly identified (StudentID, CourseID) as a candidate key. Now I need to prompt them to check if there is another combination of attributes that also functionally determines everything, keeping in mind the dependency InstructorID -> CourseID.",
+        "state": "Diagnosis",
+        "response": "Spot on, (StudentID, CourseID) is definitely one candidate key. Given that InstructorID determines CourseID, do you see another combination of attributes that could also uniquely determine the whole relation?"
+      },
+      {
+        "speaker": "student",
+        "text": "Would (StudentID, InstructorID) work too? Because InstructorID gives you the CourseID, which gets you the rest."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student successfully found the second candidate key: (StudentID, InstructorID). Now we move to key_step 2: checking for 1NF and partial dependencies to find the highest normal form.",
+        "state": "Diagnosis",
+        "response": "Exactly right, (StudentID, InstructorID) is our second candidate key. Now, since all attributes are atomic (satisfying 1NF), let's look at the functional dependency StudentID -> StudentName. How does that relate to our candidate keys?"
+      },
+      {
+        "speaker": "student",
+        "text": "StudentID is part of both candidate keys, so StudentID -> StudentName is a partial dependency. That means it violates 2NF, right?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly identified the partial dependency and its violation of 2NF. Now we advance to key_step 3: separating the relation to remove the partial dependency and checking the normal form of the core relation.",
+        "state": "Support",
+        "response": "Spot on. Because of that partial dependency, the original relation is only in 1NF. What would be our first step to fix this and move toward 2NF and 3NF?"
+      },
+      {
+        "speaker": "student",
+        "text": "We should split off STUDENT(StudentID, StudentName) into its own relation, leaving behind an ENROLMENT_CORE relation."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly decomposed the first part. Now we need to examine ENROLMENT_CORE and check the remaining functional dependencies, particularly InstructorID -> CourseID, to see if it meets 3NF.",
+        "state": "Diagnosis",
+        "response": "That's right. In our remaining ENROLMENT_CORE relation, we have the dependency InstructorID -> CourseID. Is CourseID a prime attribute here, and what does that tell us about 3NF?"
+      },
+      {
+        "speaker": "student",
+        "text": "CourseID is part of the candidate key (StudentID, CourseID), so it's a prime attribute. That means ENROLMENT_CORE satisfies 3NF."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly verified 3NF. Now we move to key_step 4: checking BCNF for ENROLMENT_CORE and finding the final decomposition.",
+        "state": "Diagnosis",
+        "response": "Precisely. Now, does ENROLMENT_CORE satisfy BCNF based on that same dependency, InstructorID -> CourseID?"
+      },
+      {
+        "speaker": "student",
+        "text": "Wait, InstructorID is not a superkey by itself, so it violates BCNF. We need to decompose ENROLMENT_CORE further into INSTRUCTOR_COURSE and STUDENT_INSTRUCTOR_GRADE."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has successfully reached the correct final answer, including all candidate keys, the highest normal form, and the BCNF decomposition. We are ready to transition to Synthesis to review the core principle.",
+        "state": "Synthesis",
+        "response": "You've nailed the full breakdown and decomposition! Before we wrap up, how would you describe in your own words why we check superkeys versus prime attributes when moving from 3NF to BCNF?"
+      },
+      {
+        "speaker": "student",
+        "text": "3NF lets you have a non-superkey determinant as long as the right side is a prime attribute, but BCNF is stricter and requires every determinant to be a full superkey."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student articulated the core principle accurately. Now I will pose the transfer example to verify mastery.",
+        "state": "Synthesis",
+        "response": "Couldn't have said it better. Let's test that understanding with a quick check: A relation R(Doctor, Patient, Ward) has candidate keys (Doctor, Patient) and (Doctor, Ward), with the functional dependency Ward -> Patient. Is this relation in 3NF, BCNF, both, or neither?"
+      },
+      {
+        "speaker": "student",
+        "text": "Since Ward is not a superkey and Patient is a prime attribute, it fails both 3NF and BCNF."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student stumbled by claiming it fails 3NF as well; since Patient is a prime attribute, Ward -> Patient actually satisfies 3NF conditions even though it violates BCNF. I need to repair this specific misunderstanding.",
+        "state": "Support",
+        "response": "Remember our rule for 3NF: a non-superkey determinant is allowed if the right-hand side attribute is prime. Since Patient is indeed a prime attribute, does Ward -> Patient satisfy 3NF, even if it violates BCNF?"
+      },
+      {
+        "speaker": "student",
+        "text": "Ah, right! Because Patient is prime, it satisfies 3NF, but it's not in BCNF because Ward isn't a superkey."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student successfully repaired the error on the transfer example. The closing check has passed cleanly.",
+        "state": "Closing",
+        "response": "Spot on! You've got normalization down solid. Great work working through that today!"
+      }
+    ]
+  }
+]

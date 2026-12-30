@@ -1,0 +1,275 @@
+[
+  {
+    "question_id": "math_b11_01",
+    "domain": "mathematics",
+    "topic": "CBSE 9-12 - Definite integration and area intuition",
+    "tutor_persona": "med_socratic",
+    "student_persona": "shortcut_seeker",
+    "test_student": "none",
+    "problem": "Consider the straight line represented by y = x − 2 over the interval from x = 0 to x = 4. A student calculates the definite integral of this function over the interval and obtains zero. The student concludes that the area between the line and the x-axis is also zero. Is this conclusion correct? Calculate both the definite integral and the total geometric area between the line and the x-axis. Explain how the same interval can have zero signed area but a non-zero geometric area.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "Can you just give me the answer for this one? If the integral works out to 0, doesn't that just mean the area is 0 too?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student wants a quick answer and expresses the common misconception that a zero integral implies zero area. I will frame the geometric picture and ask where the line crosses the x-axis to diagnose their awareness of sign changes.",
+        "state": "Diagnosis",
+        "response": "A geometric shape drawn on a graph definitely takes up physical space, so the area can't really be zero! Let's see what is happening visually. Where does the line y = x − 2 cross the x-axis?"
+      },
+      {
+        "speaker": "student",
+        "text": "It crosses when x − 2 = 0, so at x = 2."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly found the root at x = 2. Now I'll guide them through Step 1 and Step 2 by framing the two intervals and asking for the integral on the first section.",
+        "state": "Support",
+        "response": "Exactly. That splits our interval [0, 4] into two pieces: [0, 2] where the line is below the axis, and [2, 4] where it's above. Let's look at that first piece—what do you get if you evaluate the definite integral of (x − 2) from 0 to 2?"
+      },
+      {
+        "speaker": "student",
+        "text": "Do I have to do the whole integration out by hand? Can you just give me the antiderivative?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student is seeking a shortcut to bypass computation. Per the Guided Walkthrough persona, I will provide the antiderivative directly and prompt them to plug in the bounds.",
+        "state": "Support",
+        "response": "The antiderivative is just x²/2 − 2x. Go ahead and plug in the limits 0 and 2 to see what value that gives for the first section."
+      },
+      {
+        "speaker": "student",
+        "text": "Plugging in 2 gives 2²/2 − 2(2) = 2 − 4 = −2. And plugging in 0 is just 0. So it equals −2."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly computed the signed area of the first region as -2. Now I'll transition to Step 3 by prompting them to evaluate the second region on [2, 4].",
+        "state": "Support",
+        "response": "Nicely done. That −2 shows up because the region sits below the x-axis. Now use that same antiderivative, x²/2 − 2x, from 2 to 4 to find the value of the second piece."
+      },
+      {
+        "speaker": "student",
+        "text": "At 4 it is 4²/2 − 2(4) = 8 − 8 = 0. Then subtract what we got at 2, which was −2, so 0 − (−2) = +2."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student completed Step 3 accurately. Now I will connect this to Step 4: explaining why the integral is zero and guiding them to find the total geometric area.",
+        "state": "Support",
+        "response": "Spot on. So the definite integral over the whole interval is −2 + 2 = 0 because the signed values cancel out. Knowing that, what is the actual total geometric area between the line and the axis?"
+      },
+      {
+        "speaker": "student",
+        "text": "Since area can't be negative, we take the positive size of both triangles: 2 + 2 = 4 square units. So the student in the problem was wrong."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has successfully answered the problem and verified the final answer. Now I move to Synthesis to prompt them to state the general core principle.",
+        "state": "Synthesis",
+        "response": "That's completely right. How would you state the general rule here to someone—specifically, how a definite integral differs from the total geometric area?"
+      },
+      {
+        "speaker": "student",
+        "text": "A definite integral calculates net signed area, so regions below the x-axis are counted as negative and can cancel out positive regions above it. To find total geometric area, you have to split the function where it crosses the axis and add the absolute values of each region."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has accurately articulated the core principle. The closing check is complete, so I will wrap up warmly without introducing new content.",
+        "state": "Closing",
+        "response": "You nailed the concept! Great job working through that breakdown."
+      }
+    ]
+  },
+  {
+    "question_id": "cs_b09_01",
+    "domain": "computer_science",
+    "topic": "OS - Race conditions, mutexes, and semaphores",
+    "tutor_persona": "high_socratic",
+    "student_persona": "careless_executor",
+    "test_student": "clean_pass",
+    "problem": "Two threads, Thread A and Thread B, both execute the single line of code balance = balance + 10 on a shared variable balance initially set to 100, with no mutex or lock. A student argues that because balance = balance + 10 is a single line of code, it cannot be interrupted, so balance must always end up as 120. Explain why balance can actually end up as 110, and how a mutex prevents this.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I'm looking at this question. Isn't balance = balance + 10 just a single line of code? If each thread runs that line, wouldn't balance definitely end up as 120?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student expresses the common misconception that a single line of high-level code is indivisible. I need to diagnose whether they understand how the CPU actually executes this operation.",
+        "state": "Diagnosis",
+        "response": "What actually happens at the CPU level when the processor executes a statement like balance = balance + 10?"
+      },
+      {
+        "speaker": "student",
+        "text": "Well, the CPU can't do math directly in RAM. It has to load the value of balance into a register, add 10 to that register, and then store the result back into memory."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly broke down the statement into load, add, and store. Now I will prompt them to trace what happens when Thread A gets interrupted.",
+        "state": "Support",
+        "response": "Exactly right. Suppose Thread A starts those steps, but the OS scheduler preempts it right after that first step. What happens if Thread B runs to completion next?"
+      },
+      {
+        "speaker": "student",
+        "text": "Thread A loads 100 into its register and gets paused. Then Thread B runs all three steps: it loads 100, adds 10, and writes 110 to memory. Then Thread A wakes up, sees the updated 110 in balance, adds 10 to it, and writes 120."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly traces Thread B, but slips by assuming Thread A re-reads from memory instead of using its saved register value. I need to guide them to check Thread A's private register state.",
+        "state": "Support",
+        "response": "When Thread A resumes after the context switch, does it reload balance from memory, or does it continue using its saved register value?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, right! Thread A already loaded 100 into its register before getting paused, so it doesn't reload. It just adds 10 to its register value of 100, gets 110, and writes 110 back to memory, overwriting Thread B's update!"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student corrected the error and verified how balance ends up as 110. Now I need them to explain how a mutex prevents this race condition.",
+        "state": "Support",
+        "response": "Precisely—that's the lost update. How does introducing a mutex prevent this sequence of events from happening?"
+      },
+      {
+        "speaker": "student",
+        "text": "If both threads use a mutex, Thread A locks it before reading balance. When the OS context-switches to Thread B, Thread B tries to acquire the lock and gets blocked because Thread A holds it. So Thread B has to wait until Thread A finishes writing 110 and unlocks. Then Thread B can run, read 110, and write 120."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student fully solved all key steps of the original problem. Now they are ready to synthesize the underlying core principle in their own words.",
+        "state": "Synthesis",
+        "response": "Nicely done. In your own words, what is the core principle behind why this race condition occurs in high-level code, and how does a mutex solve it?"
+      },
+      {
+        "speaker": "student",
+        "text": "High-level read-modify-write statements aren't atomic at the CPU level; they take multiple instructions. Without mutual exclusion, the OS can switch threads between those instructions, causing race conditions where updates get overwritten. A mutex enforces mutual exclusion so only one thread can execute that critical section at a time."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student articulated the core principle accurately. Now I will pose the transfer example to test their understanding on a new problem.",
+        "state": "Synthesis",
+        "response": "Spot on. Let's try this transfer problem: A shared variable stock starts at 5. Thread 1 runs stock = stock - 2 and Thread 2 runs stock = stock - 1 concurrently without a mutex. What are all the possible final values of stock?"
+      },
+      {
+        "speaker": "student",
+        "text": "Each thread does a load, subtract, and store. If they run sequentially without overlapping, stock is 5 - 2 - 1 = 2. If both load 5 before either writes back: Thread 1 calculates 3 and Thread 2 calculates 4. If Thread 1 stores last, stock ends up as 3; if Thread 2 stores last, stock ends up as 4. So the possible final values are 2, 3, or 4."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student solved the transfer example accurately on the first attempt with complete reasoning. The session is successfully completed.",
+        "state": "Closing",
+        "response": "Excellent work! You've got this concept down cold. Ready to move on to the next topic?"
+      }
+    ]
+  },
+  {
+    "question_id": "math_b01_01",
+    "domain": "mathematics",
+    "topic": "CBSE 9-12 - Arithmetic and Geometric Progressions (AP/GP)",
+    "tutor_persona": "high_socratic",
+    "student_persona": "struggling_learner",
+    "test_student": "one_repair",
+    "problem": "A student is comparing two savings plans, each requiring one deposit per month for five months. Plan A starts with a deposit of ₹500 and increases the deposit by a fixed ₹100 every month. Plan B also starts at ₹500, but increases each month's deposit by 20% of the previous month's deposit. Which plan results in a larger total amount deposited over the five months, and by how much? Explain why the two plans require different progression models.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I'm really stuck on how to start this. In Plan B, 20% of ₹500 is ₹100, so aren't both plans just adding ₹100 every month and ending up with the exact same total?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has fallen into the common misconception that Plan B's increase remains a constant ₹100 based only on the first month. I need to guide them to test what happens in month 3.",
+        "state": "Support",
+        "response": "Let's test that out. In Plan B, month 1 is ₹500 and month 2 is ₹600. How much would the deposit be in month 3 if it increases by 20% of the previous month's deposit?"
+      },
+      {
+        "speaker": "student",
+        "text": "Wait, 20% of ₹600 is ₹120. So month 3 would be ₹600 + ₹120 = ₹720. Oh, so the increase isn't ₹100 anymore; it actually went up by more."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has self-corrected the misconception and seen that the increment changes. Now I should guide them to identify the mathematical models representing each plan.",
+        "state": "Support",
+        "response": "Exactly. Given that difference, what kind of progression describes Plan A, and what kind describes Plan B?"
+      },
+      {
+        "speaker": "student",
+        "text": "Plan A adds a fixed ₹100 each month, so that's an arithmetic progression. But Plan B isn't adding a fixed number—is it a geometric progression because it's based on a percentage?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly identifies Plan A as an AP and suspects Plan B is a GP. I need them to confirm the common ratio by finding what factor each deposit is multiplied by.",
+        "state": "Support",
+        "response": "Right intuition! When an amount increases by 20%, what number are you multiplying the previous deposit by to get the new deposit?"
+      },
+      {
+        "speaker": "student",
+        "text": "Increasing by 20% means 100% + 20% = 120%, which is multiplying by 1.2. So Plan B is a GP with a common ratio of 1.2 and a first term of 500."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has successfully characterized both progressions (Key Steps 1 and 2). Now we move to finding the total deposit for Plan A (Key Step 3).",
+        "state": "Support",
+        "response": "Nicely done. Now, how can we calculate the total amount deposited for Plan A over the 5 months?"
+      },
+      {
+        "speaker": "student",
+        "text": "We need the sum of the first 5 terms of an AP. The formula is S_n = n/2 * [2a + (n - 1)d]. Here n = 5, a = 500, and d = 100. So S_5 = 5/2 * [2(500) + 4(100)] = 2.5 * [1000 + 400] = 2.5 * 1400 = ₹3,500."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly calculated the AP total. Now I need to guide them to calculate the sum for Plan B using the GP formula (Key Step 4).",
+        "state": "Support",
+        "response": "That's completely correct for Plan A. How would you set up and calculate the sum for Plan B over those same 5 months?"
+      },
+      {
+        "speaker": "student",
+        "text": "For a GP, the sum formula is S_n = a(r^n - 1) / (r - 1). With a = 500, r = 1.2, and n = 5, that's 500 * (1.2^5 - 1) / (1.2 - 1). 1.2^5 is 2.48832, so 2.48832 - 1 = 1.48832. Dividing by 0.2 gives 7.4416. Then 500 * 7.4416 = ₹3,720.80."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student accurately calculated the Plan B sum. Now they need to make the comparison and find the difference to finish the main problem.",
+        "state": "Support",
+        "response": "Great arithmetic! So, comparing the two plans, which results in a larger total deposited, and by how much?"
+      },
+      {
+        "speaker": "student",
+        "text": "Plan B results in a larger total. Subtracting Plan A's total from Plan B's: ₹3,720.80 - ₹3,500 = ₹220.80 more."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has reached the verified final answer. Now entering Synthesis to have the student articulate the general core principle.",
+        "state": "Synthesis",
+        "response": "Perfect. Looking back at both plans, how would you state the general rule for when to model a situation with an AP versus a GP, and what determines which plan gives more overall?"
+      },
+      {
+        "speaker": "student",
+        "text": "An AP is when you add numbers and a GP is when you multiply. And you can tell which plan gives more overall just by looking at which one has the higher deposit in the last month."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student gave a stumble on the core principle: claiming that comparing only the final deposit determines the overall winner, ignoring the accumulated sum across all terms.",
+        "state": "Support",
+        "response": "Think about a plan that starts very low but spikes on the last month versus one that starts high. Does having a larger final deposit guarantee a larger total savings over the entire period, or what quantity actually determines that?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, right! It's the total accumulated sum of all deposits that matters, not just the single deposit at the end. And an AP models quantities changing by a constant difference, while a GP models quantities changing by a constant ratio."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has articulated the core principle accurately. Now posing the transfer example to verify mastery.",
+        "state": "Synthesis",
+        "response": "Spot on. Let's try this scenario: Two machines produce items over four days. Machine A produces 10 more items each day than the previous day, starting at 50 items. Machine B starts at 50 items and increases its daily production by 10% each day. Which progression models each machine's production?"
+      },
+      {
+        "speaker": "student",
+        "text": "Machine A increases by a fixed amount of 10 items each day, so that's an arithmetic progression with a common difference of 10. Machine B increases by a fixed percentage of 10%, meaning each day is multiplied by 1.1, so that's a geometric progression with a common ratio of 1.1."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student solved the transfer example accurately with sound reasoning; closing the session warmly.",
+        "state": "Closing",
+        "response": "That's exactly right! You've got a solid grasp on how to distinguish and work with AP and GP models now. Excellent work today!"
+      }
+    ]
+  }
+]

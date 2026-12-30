@@ -1,0 +1,639 @@
+[
+  {
+    "question_id": "cs_b07_01",
+    "domain": "computer_science",
+    "topic": "DSA - Hashing, collisions, and load factor",
+    "tutor_persona": "high_socratic",
+    "student_persona": "struggling_learner",
+    "test_student": "clean_pass",
+    "problem": "A hash table of fixed size m = 10 uses chaining to resolve collisions. After inserting 7 distinct keys the table contains three chains of lengths 1, 2 and 4 (the remaining slots empty). Calculate the current load factor. Then explain why a further insertion that lands in the longest chain increases the expected search cost more than an insertion that lands in an empty slot, and state the conventional load-factor threshold at which most implementations trigger rehashing.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I'm not sure how to start. Is load factor just the fraction of slots that are occupied? Like, 3 slots have chains out of 10, so 0.3? Or does chaining make it not matter as much?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student is using the occupied-slots misconception and is unsure whether chaining changes what load factor means. Need to diagnose their current definition before correcting.",
+        "state": "Diagnosis",
+        "response": "What do you think load factor is trying to measure in a chained hash table?"
+      },
+      {
+        "speaker": "student",
+        "text": "I guess it's how full the table is, so maybe the number of used slots divided by total slots? That would be 3/10 = 0.3."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student still defines load factor as occupied slots over total slots. This is the common misconception; they need to connect total keys and total slots instead.",
+        "state": "Support",
+        "response": "It's related to fullness, but think about what we actually have: 7 keys and 10 slots. What does that ratio give you?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, okay. So it's number of keys divided by table size. 7/10 = 0.7. So the load factor is 0.7."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly computed α = 0.7 for key_step 1. Now ready to examine what happens when inserting into the longest chain (key_step 2).",
+        "state": "Support",
+        "response": "Right, α = 0.7. The longest chain already has length 4. If a new key hashes to that slot, what happens to that chain?"
+      },
+      {
+        "speaker": "student",
+        "text": "It becomes length 5. So searching in that chain would take longer because you have to look through more nodes."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly identified that the longest chain grows to 5 and affects search cost. Now need to contrast with an empty slot for key_step 3.",
+        "state": "Support",
+        "response": "Exactly. Now compare that: what happens if the new key lands in an empty slot instead?"
+      },
+      {
+        "speaker": "student",
+        "text": "An empty slot just starts a new chain of length 1. It doesn't make any existing chain longer, so the extra search cost is smaller."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly contrasted empty-slot insertion with longest-chain insertion for key_step 3. Now ready for key_step 4: the rehash threshold.",
+        "state": "Support",
+        "response": "Good. Given that long chains hurt search, around what load factor do most implementations decide to rehash?"
+      },
+      {
+        "speaker": "student",
+        "text": "I think it's around 0.7 to 0.75. Once it gets higher than that, chains get too long and searches slow down, so they resize the table."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has reached the verified final answer with sound reasoning across all key steps. Ready for Synthesis to elicit the core principle in their own words.",
+        "state": "Synthesis",
+        "response": "You've got all the pieces. In your own words, what does load factor tell us, and why do we care if it gets too high?"
+      },
+      {
+        "speaker": "student",
+        "text": "Load factor is the average chain length, n over m. If it gets too high, chains grow and expected search cost rises linearly, so we rehash around 0.7–0.75 to keep it bounded."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student articulated the core principle accurately. Now pose the transfer example to verify mastery before closing.",
+        "state": "Synthesis",
+        "response": "Great. Here's a check: same table size 10, but after 9 insertions the longest chain has length 5. What's the load factor, and would a typical implementation already have rehashed before the next insertion?"
+      },
+      {
+        "speaker": "student",
+        "text": "Load factor is 9/10 = 0.9. Yes, since 0.9 is above 0.75, it would already have rehashed."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student solved the transfer example cleanly on the first try. Closing check passed.",
+        "state": "Closing",
+        "response": "Nice work—you've got it. Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "mat_b09_01",
+    "domain": "mental_ability",
+    "topic": "Pattern & Constraints - Clocks (angle between hands, overlap)",
+    "tutor_persona": "high_socratic",
+    "student_persona": "careless_executor",
+    "test_student": "one_repair",
+    "problem": "At 3:40 on a standard 12-hour analog clock, a student claims the smaller angle between the hour hand and the minute hand is 150 degrees, reasoning that the hour hand is at 3 and the minute hand is at 8 (5 spaces apart, so 5 × 30° = 150°). Is the student correct? Find the exact smaller angle between the two hands at 3:40.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I think the student is right. At 3:40, the minute hand is on the 8 and the hour hand is on the 3. That's 5 spaces apart, so 5 × 30° = 150°."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student invoked the common misconception by treating the hour hand as fixed. We need to establish the minute hand's position first before addressing the hour hand.",
+        "state": "Diagnosis",
+        "response": "Let's start with the minute hand. At 40 minutes past the hour, where is it pointing, and what angle is that from 12 o'clock?"
+      },
+      {
+        "speaker": "student",
+        "text": "It's pointing directly at the 8. Since each minute is 6 degrees, 40 × 6 = 240 degrees from 12."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly placed the minute hand at 240°. Now they need to confront the hour hand misconception before calculating its true position.",
+        "state": "Diagnosis",
+        "response": "Good, the minute hand is at 240°. Now, do you think the hour hand stays fixed on the 3 until 4:00, or does it move at all during that hour?"
+      },
+      {
+        "speaker": "student",
+        "text": "It stays on the 3. I mean, it's the 3 o'clock hour, so the hour hand belongs to the 3 until it becomes 4."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student still believes the hour hand stays on the 3. A minimal hint about 3:30 should reveal continuous motion without giving away the calculation.",
+        "state": "Support",
+        "response": "Think about 3:30. Is the hour hand exactly on the 3 then, or has it started moving toward the 4?"
+      },
+      {
+        "speaker": "student",
+        "text": "Hmm, at 3:30 it's probably halfway between the 3 and the 4. So it does move during the hour."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student accepted that the hour hand moves. Now guide them to quantify that movement at 3:40 using 0.5° per minute.",
+        "state": "Support",
+        "response": "Since it moves 0.5° per minute, how far past the 3 has it moved at 3:40, and what does that make its position from 12 o'clock?"
+      },
+      {
+        "speaker": "student",
+        "text": "40 minutes times 0.5 is 20 degrees. At 3:00 the hour hand is at 90 degrees, so at 3:40 it's at 110 degrees."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly found the hour hand at 110°. The remaining step is to compute the difference between the two hand positions.",
+        "state": "Support",
+        "response": "Now what's the angle between 240° and 110°?"
+      },
+      {
+        "speaker": "student",
+        "text": "240 minus 110 is 130 degrees. Since that's less than 180, the smaller angle is 130°. So the student was wrong."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student reached the verified answer of 130° with sound reasoning. Ready to elicit the core principle in their own words.",
+        "state": "Synthesis",
+        "response": "Nice work. Can you state in your own words the main principle about how both hands move on a clock?"
+      },
+      {
+        "speaker": "student",
+        "text": "The hour hand moves a little bit as the minutes pass, so you can't just treat it like it's stuck on the hour number."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student's principle was too vague, omitting the minute hand rate and the hour hand formula. We need a precise restatement before the transfer example.",
+        "state": "Synthesis",
+        "response": "That's part of it, but can you be more precise about both hands? Specifically, how many degrees per minute does each hand move?"
+      },
+      {
+        "speaker": "student",
+        "text": "The minute hand moves 6 degrees per minute, and the hour hand moves 30 degrees per hour plus 0.5 degrees per minute."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student articulated the core principle correctly. Now pose the transfer example at 2:30 to verify independent mastery.",
+        "state": "Synthesis",
+        "response": "Great. Now try this: what is the exact smaller angle between the hour hand and minute hand at 2:30?"
+      },
+      {
+        "speaker": "student",
+        "text": "Minute hand is at 180 degrees. Hour hand is on the 2, so that's 60 degrees. The angle is 120 degrees."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student made a realistic slip by treating the hour hand as fixed on the 2 at 2:30. Prompt them to reconsider its continuous movement.",
+        "state": "Support",
+        "response": "Does the hour hand stay exactly on the 2 at 2:30, or has it moved toward the 3?"
+      },
+      {
+        "speaker": "student",
+        "text": "It's moved. In 30 minutes it goes 30 × 0.5 = 15 degrees past the 2, so the hour hand is at 75 degrees. 180 minus 75 is 105 degrees."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly solved the transfer example after the single repair. The closing check has passed.",
+        "state": "Closing",
+        "response": "Exactly! You've got it. Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "math_b03_01",
+    "domain": "mathematics",
+    "topic": "CBSE 9-12 - Applications of derivatives (maxima, minima, rates)",
+    "tutor_persona": "low_socratic",
+    "student_persona": "misconception_holder",
+    "test_student": "none",
+    "problem": "A rectangular field is to be fenced on three sides with a total of 240 m of fencing; the fourth side is along a straight river and needs no fence. Let the side parallel to the river be of length x metres. Express the area A as a function of x, find the critical points by differentiation, and determine the dimensions that maximize the enclosed area. Justify why the critical point is a maximum.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I think we just use the usual perimeter formula, right? So 2x + 2y = 240, which means y = 120 − x, and area is x(120 − x). Then we just maximize that."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student applied the four-sided perimeter constraint, overlooking that the river side needs no fence. Need to diagnose whether they caught this key detail before proceeding.",
+        "state": "Diagnosis",
+        "response": "Hold on—one side is along the river and needs no fence. Does that change how we count the fencing?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, right. So it's only three sides. Maybe x + 2y = 240? Then y = (240 − x)/2?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly set up the three-sided constraint and derived the area function. Ready to confirm step 1 before differentiating.",
+        "state": "Support",
+        "response": "Exactly. Since the two perpendicular sides share the remaining fencing, each is (240 − x)/2. So area A(x) = x · (240 − x)/2, which simplifies to 120x − x²/2. Does that setup make sense?"
+      },
+      {
+        "speaker": "student",
+        "text": "Yeah, A(x) = 120x − x²/2. So now I differentiate... A'(x) = 120 − x, right? Because derivative of x²/2 is x."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly found A'(x) = 120 − x and is ready to solve for the critical point x = 120.",
+        "state": "Support",
+        "response": "That's right. Set A'(x) = 0, so 120 − x = 0, giving x = 120. What do you think that means for the side parallel to the river?"
+      },
+      {
+        "speaker": "student",
+        "text": "x = 120 m. So that's our answer—the side parallel to the river should be 120 metres."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student identified x = 120 but skipped the second-derivative test, treating any critical point as a maximum. Need to correct this directly.",
+        "state": "Support",
+        "response": "Not quite yet—we need to confirm it's actually a maximum, not just any critical point. The second derivative is A''(x) = −1, which is negative, so x = 120 gives a maximum. Does that distinction make sense?"
+      },
+      {
+        "speaker": "student",
+        "text": "Got it, A'' = −1 < 0, so it's a max. Then the other sides are (240 − 120)/2 = 60 m each, and area is 120 × 60 = 7200 m²."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student reached the verified final answer and completed all key steps. Ready to summarize the general core principle and check understanding.",
+        "state": "Synthesis",
+        "response": "Great. The general principle here is: express the objective in one variable using the constraint, differentiate, set the derivative to zero to find critical points, and use the second-derivative test to confirm a maximum. Can you restate that in your own words?"
+      },
+      {
+        "speaker": "student",
+        "text": "Sure—use the constraint to write area as a function of one variable, differentiate, set it to zero to find the critical point, then check the second derivative is negative to know it's a maximum."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student accurately restated the core principle, so the closing check passed. Wrapping up warmly.",
+        "state": "Closing",
+        "response": "Nice work! You've got it. Ready for another problem whenever you are."
+      }
+    ]
+  },
+  {
+    "question_id": "mat_b09_01",
+    "domain": "mental_ability",
+    "topic": "Pattern & Constraints - Clocks (angle between hands, overlap)",
+    "tutor_persona": "high_socratic",
+    "student_persona": "careless_executor",
+    "test_student": "clean_pass",
+    "problem": "At 3:40 on a standard 12-hour analog clock, a student claims the smaller angle between the hour hand and the minute hand is 150 degrees, reasoning that the hour hand is at 3 and the minute hand is at 8 (5 spaces apart, so 5 × 30° = 150°). Is the student correct? Find the exact smaller angle between the two hands at 3:40.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I think it's 150 degrees. The minute hand is at the 8 and the hour hand is at the 3, so that's 5 hour marks apart, and each is 30 degrees, so 5 times 30 is 150."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student is voicing the common misconception that the hour hand stays fixed on the 3. I need to check whether they realize the hour hand moves during those 40 minutes before any calculation happens.",
+        "state": "Diagnosis",
+        "response": "Does the hour hand stay locked on the 3 for all 40 minutes, or does it creep toward the 4 as time passes?"
+      },
+      {
+        "speaker": "student",
+        "text": "It creeps toward the 4, but I figured it moves about one degree per minute, so in 40 minutes it's shifted 40 degrees past the 3."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student accepts continuous motion but uses the wrong drift rate—1 degree per minute instead of 0.5. That's a realistic execution slip, so I'll give a minimal hint to recalibrate the rate without solving it.",
+        "state": "Support",
+        "response": "How far does the hour hand travel in one full hour, from the 3 to the 4?"
+      },
+      {
+        "speaker": "student",
+        "text": "Right, in one hour it goes from 3 to 4, which is 30 degrees. So 40 minutes is two-thirds of an hour, and two-thirds of 30 is 20 degrees."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student self-corrected the drift rate and found 20 degrees, placing the hour hand at 110 degrees. Now we need the minute hand position from 12 o'clock, which is key step 1.",
+        "state": "Support",
+        "response": "Good—so the hour hand sits at 110 degrees. Where is the minute hand measured from 12 o'clock at 40 minutes past?"
+      },
+      {
+        "speaker": "student",
+        "text": "It's at 40 times 6, which is 240 degrees, pointing at the 8."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has both hand positions: minute hand at 240 degrees and hour hand at 110 degrees. Now they need to compute the difference.",
+        "state": "Support",
+        "response": "What's the angle between 240 degrees and 110 degrees?"
+      },
+      {
+        "speaker": "student",
+        "text": "130 degrees. Since it's under 180, that's the smaller angle, so the claim of 150 degrees is wrong."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student reached the verified final answer with sound reasoning. All key steps are complete, so I move to Synthesis to have them articulate the core principle.",
+        "state": "Synthesis",
+        "response": "Can you state the general rule for how both clock hands move, in your own words?"
+      },
+      {
+        "speaker": "student",
+        "text": "Sure—both hands move continuously. The minute hand goes 6 degrees per minute, and the hour hand goes 30 degrees per hour plus 0.5 degrees per minute past the hour."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student articulated the core principle accurately. Now I'll pose the transfer example to verify mastery before closing.",
+        "state": "Synthesis",
+        "response": "Great. What is the exact smaller angle between the hour hand and minute hand at 2:30?"
+      },
+      {
+        "speaker": "student",
+        "text": "At 2:30, the minute hand is at 30 times 6, which is 180 degrees. The hour hand is at 2 times 30 plus 30 times 0.5, which is 60 plus 15, so 75 degrees. The angle is 180 minus 75, which is 105 degrees."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student solved the transfer example cleanly on the first try, and the closing check has passed. I'll wrap up warmly.",
+        "state": "Closing",
+        "response": "Nice work—you've got it! Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "hist_10_001",
+    "domain": "history",
+    "topic": "Nationalism in India - Non-Cooperation Movement",
+    "tutor_persona": "high_socratic",
+    "student_persona": "careless_executor",
+    "test_student": "none",
+    "problem": "Why did Mahatma Gandhi call off the Non-Cooperation Movement in February 1922 even though it had gained massive nationwide participation?",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I think Gandhi called off the Non-Cooperation Movement mainly because participation was dropping and the British were ready to negotiate. Why call off something that had such massive support?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student is leaning on the common misconception that the movement faded or was traded away. I need to elicit what they actually know about early 1922 before correcting anything.",
+        "state": "Diagnosis",
+        "response": "What do you remember happening around February 1922 that might have made Gandhi reconsider continuing the movement?"
+      },
+      {
+        "speaker": "student",
+        "text": "There was the Chauri Chaura incident in Gorakhpur, right? A peaceful protest turned violent and protesters set fire to a police station. But one isolated incident shouldn't have stopped a whole nationwide movement—maybe Gandhi just feared the British would crush them regardless?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly identifies Chauri Chaura but treats it as isolated and jumps to fear of repression without connecting it to Gandhi's non-violence principle. I should probe whether Gandhi saw it as a symptom of broader indiscipline.",
+        "state": "Support",
+        "response": "Do you think Gandhi viewed Chauri Chaura as a one-off event, or as evidence that the movement's commitment to non-violence was breaking down in many places?"
+      },
+      {
+        "speaker": "student",
+        "text": "I think he saw it as a sign things were slipping. At Chauri Chaura, protesters burned the police station and killed policemen. So he probably believed non-violence was being abandoned, though I'm not sure if he also cared about the British getting an excuse to crack down."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student connects the violence to abandonment of non-violence but hasn't linked it to the strategic risk of state repression. I need to focus on Gandhi's requirement of ahimsa and what violence does to the movement's moral standing.",
+        "state": "Support",
+        "response": "Gandhi insisted satyagraha had to be strictly non-violent. Why would protesters turning violent undermine that principle in his view?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because satyagrahis are supposed to practice ahimsa. If they're violent, they lose the moral high ground, and the British can brand them as rioters instead of peaceful protesters."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student grasps the loss of moral legitimacy. Now I need to draw out the strategic consequence: what the British would do with that justification.",
+        "state": "Support",
+        "response": "If the British had that justification, what did Gandhi fear they would do to the movement?"
+      },
+      {
+        "speaker": "student",
+        "text": "They'd use it to brutally suppress everything—arrest leaders, maybe fire on crowds. And the whole discipline of non-cooperation would fall apart because people would just start fighting back everywhere."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student understands both the moral legitimacy issue and the repression risk. The remaining step is Gandhi's conclusion about preparation before the next mass struggle.",
+        "state": "Support",
+        "response": "So what did Gandhi think was missing before satyagrahis could launch another mass struggle?"
+      },
+      {
+        "speaker": "student",
+        "text": "Proper training in non-violence. He called it off because the movement had turned violent in too many places, and the satyagrahis needed to learn disciplined non-violence first."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has reached the final answer covering Chauri Chaura, ahimsa, repression risk, and the need for training. Now I need to check whether they can articulate the broader core principle in their own words.",
+        "state": "Synthesis",
+        "response": "Stepping back from this specific case, what's the general lesson about mass movements that claim to be non-violent?"
+      },
+      {
+        "speaker": "student",
+        "text": "If participants in a mass movement turn violent before they've truly internalized non-violent discipline, the movement loses its moral legitimacy and gives the state an excuse to repress it harshly."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student accurately restated the core principle. The closing check has passed, so I can wrap up.",
+        "state": "Closing",
+        "response": "Nice work—you've got it. Ready to try another topic?"
+      }
+    ]
+  },
+  {
+    "question_id": "cs_b07_01",
+    "domain": "computer_science",
+    "topic": "DSA - Hashing, collisions, and load factor",
+    "tutor_persona": "high_socratic",
+    "student_persona": "shortcut_seeker",
+    "test_student": "one_repair",
+    "problem": "A hash table of fixed size m = 10 uses chaining to resolve collisions. After inserting 7 distinct keys the table contains three chains of lengths 1, 2 and 4 (the remaining slots empty). Calculate the current load factor. Then explain why a further insertion that lands in the longest chain increases the expected search cost more than an insertion that lands in an empty slot, and state the conventional load-factor threshold at which most implementations trigger rehashing.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "Can you just give me the answer? I need the load factor formula and the rehash threshold. My table has 10 slots, 7 keys, chains of 1, 2, and 4."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student asked for a direct answer and shows no evidence of their own definition yet, so I need to diagnose what they currently think load factor means.",
+        "state": "Diagnosis",
+        "response": "I can help you work through it, but first—how would you explain what load factor means in your own words?"
+      },
+      {
+        "speaker": "student",
+        "text": "It's the fraction of slots that are filled, right? So 3 out of 10 slots are used, which makes it 0.3."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student is using the occupied-slots misconception instead of keys over table size; a minimal hint should redirect them to count keys versus slots without giving the formula.",
+        "state": "Support",
+        "response": "It's not about how many slots are occupied—think about how many keys you've inserted versus how many slots exist. What does that give you?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, okay. So it's number of keys divided by table size. 7 divided by 10 is 0.7."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly computed alpha as 0.7; now I need them to reason about what happens to the longest chain when another key collides there.",
+        "state": "Diagnosis",
+        "response": "Now, the longest chain already has length 4. If one more key hashes to that same slot, what happens to that chain?"
+      },
+      {
+        "speaker": "student",
+        "text": "It becomes 5. So searching for keys in that chain takes longer because you have to traverse more nodes."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student described the chain growing to 5; now they need to contrast that with an empty-slot insertion to see why the cost increase differs.",
+        "state": "Support",
+        "response": "How does that compare to inserting into an empty slot instead?"
+      },
+      {
+        "speaker": "student",
+        "text": "An empty slot just starts a new chain of length 1. It doesn't make any existing chain longer, so the average cost doesn't jump as much."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Both insertion cases are explained; now I want to elicit what they know about rehash thresholds before confirming the standard value.",
+        "state": "Diagnosis",
+        "response": "At what load factor do you think most hash table implementations decide to rehash?"
+      },
+      {
+        "speaker": "student",
+        "text": "Around 0.75? I've heard they rehash once it gets too full."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "All key steps are verified and the final answer is sound; the student is ready to articulate the core principle in their own words.",
+        "state": "Synthesis",
+        "response": "You've got all the pieces. In your own words, what's the main idea here—why do we track load factor and rehash?"
+      },
+      {
+        "speaker": "student",
+        "text": "Load factor is n over m, and if it's too high you rehash."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student's principle is too narrow—it's missing the link between alpha and expected search cost growing linearly, so I need to probe that missing connection.",
+        "state": "Synthesis",
+        "response": "That's part of it, but what happens to search cost as alpha grows? Why does keeping it below a threshold matter?"
+      },
+      {
+        "speaker": "student",
+        "text": "As alpha goes up, chains get longer on average, so expected search time grows linearly with alpha. Rehashing before it hits around 0.75 keeps searches fast."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student articulated the core principle adequately including linear search cost and the threshold; now I'll pose the transfer example to verify mastery.",
+        "state": "Synthesis",
+        "response": "Same table size 10; after 9 insertions the longest chain has length 5. What is the load factor and would a typical implementation rehash before the next insertion?"
+      },
+      {
+        "speaker": "student",
+        "text": "Load factor is 9/10 = 0.9. Yes, it would already have rehashed because 0.9 is above the 0.7–0.75 threshold."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Transfer example solved correctly; closing check passed, so I'll wrap up warmly.",
+        "state": "Closing",
+        "response": "Nice work—you've got it! Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "phy_b03_01",
+    "domain": "physics",
+    "topic": "CBSE 9-12 - Newton's laws, tension, and friction",
+    "tutor_persona": "high_socratic",
+    "student_persona": "struggling_learner",
+    "test_student": "one_repair",
+    "problem": "A block of mass 4 kg rests on a rough horizontal table (coefficient of kinetic friction μ = 0.25). It is connected by a light inextensible string that passes over a smooth light pulley at the edge of the table to a hanging block of mass 2 kg. The system is released from rest. Taking g = 10 m/s², find the acceleration of the system and the tension in the string. Explain the direction of friction and why the string remains taut.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I'm not sure how to start. I know the 2 kg block pulls down with 20 N, so maybe the whole system just accelerates at 20 divided by total mass? But there's friction and tension and I get confused about which way friction goes."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student is focused on the hanging weight but hasn't considered all external forces or drawn a free-body diagram. They are unsure about friction direction, which reveals a gap before any equations can be written.",
+        "state": "Diagnosis",
+        "response": "Before writing equations, can you describe what forces you think act on the 4 kg block on the table, and in which directions?"
+      },
+      {
+        "speaker": "student",
+        "text": "The 4 kg block has tension pulling it toward the pulley. Its weight is 40 N down and normal force up. Friction... I think friction opposes motion, so it pulls away from the pulley? But I'm not sure if it's static or kinetic since it's released from rest."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student correctly identifies tension toward the pulley and normal/weight, and guesses friction opposes motion, but is uncertain about kinetic versus static and the magnitude. A minimal nudge to compute kinetic friction is appropriate.",
+        "state": "Support",
+        "response": "Since the system is released and the hanging weight should overcome friction, treat it as kinetic once it starts moving. Given the normal force is 40 N, what is the friction force using mu times normal?"
+      },
+      {
+        "speaker": "student",
+        "text": "Normal force is 40 N, so friction is 0.25 times 40 = 10 N. It acts away from the pulley. For the hanging block, weight is 20 N down and tension up."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has correctly identified all forces and magnitudes: T toward pulley, friction 10 N away from pulley, hanging weight 20 N down. They are ready to translate these into Newton's second law equations.",
+        "state": "Support",
+        "response": "Good. Now, taking the direction of motion as positive for each block, can you write Newton's second law for the hanging block and for the table block separately?"
+      },
+      {
+        "speaker": "student",
+        "text": "For the hanging block: 20 minus T equals 2a. For the table block: T minus 10 equals 4a. I think that's right because tension pulls the table block forward and friction pulls back."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has written both equations correctly with consistent signs. They are ready to eliminate tension by adding the equations to find acceleration.",
+        "state": "Support",
+        "response": "Those look right. What happens if you add the two equations together?"
+      },
+      {
+        "speaker": "student",
+        "text": "Adding them: 20 minus T plus T minus 10 equals 2a plus 4a, so 10 equals 6a, which means a equals 10 over 6 or 5 over 3, approximately 1.67 m/s squared."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student found the acceleration correctly. Now they need to substitute back to find tension and explain what a positive T means for the string staying taut.",
+        "state": "Support",
+        "response": "Great. Now substitute a back into either equation to find T, and explain what a positive T means for the string staying taut."
+      },
+      {
+        "speaker": "student",
+        "text": "Using 20 minus T equals 2a: T equals 20 minus 2 times 5 over 3, which is 20 minus 10 over 3, or 50 over 3, approximately 16.67 N. Since T is positive and both blocks move together with the same acceleration, the string stays taut."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student has reached the verified final answer a equals 5 over 3 m/s squared and T equals 50 over 3 N, and explained tautness correctly. All key steps are complete, so it is time to elicit the core principle.",
+        "state": "Synthesis",
+        "response": "You've solved it. In your own words, what is the main idea for solving connected systems like this?"
+      },
+      {
+        "speaker": "student",
+        "text": "The net force divided by total mass gives acceleration, and you have to include friction in the net force."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student's explanation is too vague. They missed that tension is internal and cancels when treating both blocks together, and that free-body diagrams are needed to identify all external forces correctly.",
+        "state": "Support",
+        "response": "You're close, but what happens to tension when you consider both blocks together as one system?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, right—tension is internal, so it cancels out when you look at the whole system. You only count external forces like the hanging weight and friction, then divide by total mass to get the common acceleration."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student now correctly articulated the core principle, including that tension cancels and only external forces matter for the system acceleration. Ready to pose the transfer example.",
+        "state": "Synthesis",
+        "response": "Nice. Now try this: replace the table mass by 6 kg and mu by 0.2 with g equals 10. What are the new acceleration and tension?"
+      },
+      {
+        "speaker": "student",
+        "text": "Friction is 0.2 times 6 times 10 equals 12 N. Net driving force is 20 minus 12 equals 8 N. Total mass is 6 plus 2 equals 8 kg, so a equals 8 over 8 equals 1 m/s squared. Then T minus 12 equals 6 times 1, so T equals 18 N."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "Student solved the transfer example correctly after the repair, demonstrating mastery of the core principle. The closing check is passed.",
+        "state": "Closing",
+        "response": "Excellent work! You've got it. Ready to try another one?"
+      }
+    ]
+  }
+]
