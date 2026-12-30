@@ -79,9 +79,11 @@ class PipelineQuotaAccountingTests(unittest.TestCase):
         model = FakeModel()
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {"DATASET_GENERATOR_ID": "worker_01"}):
-                model_logger = _configure_model_logging(model, directory)
+                model_logger = _configure_model_logging(
+                    model, directory, "/some/nested/path/google_batch.json"
+                )
 
-            log_path = Path(directory) / "logs" / "worker_01.test_model.log"
+            log_path = Path(directory) / "logs" / "worker_01.google_batch.test_model.log"
             self.assertTrue(log_path.exists())
             self.assertEqual(len(model_logger.handlers), 1)
             for handler in model_logger.handlers:
@@ -156,10 +158,10 @@ class PipelineQuotaAccountingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {"DATASET_GENERATOR_ID": "worker_01"}), \
                     patch("src.pipeline.time.sleep") as sleep:
-                model_logger = _configure_model_logging(model, directory)
+                model_logger = _configure_model_logging(model, directory, "models/batch_a.json")
                 worker_stats = _run_model_worker(model, 3, model_logger)
             log_text = (
-                Path(directory) / "logs" / "worker_01.test_model.log"
+                Path(directory) / "logs" / "worker_01.batch_a.test_model.log"
             ).read_text(encoding="utf-8")
 
         self.assertEqual(worker_stats["saved"], 0)
@@ -194,10 +196,10 @@ class PipelineQuotaAccountingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {"DATASET_GENERATOR_ID": "worker_01"}), \
                     patch("src.pipeline.time.sleep"):
-                model_logger = _configure_model_logging(model, directory)
+                model_logger = _configure_model_logging(model, directory, "models/batch_b.json")
                 worker_stats = _run_model_worker(model, 10, model_logger)
             log_text = (
-                Path(directory) / "logs" / "worker_01.test_model.log"
+                Path(directory) / "logs" / "worker_01.batch_b.test_model.log"
             ).read_text(encoding="utf-8")
 
         self.assertEqual(worker_stats["attempts"], 3)
@@ -219,13 +221,13 @@ class PipelineQuotaAccountingTests(unittest.TestCase):
             with patch.dict(os.environ, {"DATASET_GENERATOR_ID": "worker_01"}), \
                     patch("src.pipeline.time.sleep") as sleep, \
                     patch("src.pipeline.logger.warning") as run_warning:
-                model_logger = _configure_model_logging(model, directory)
+                model_logger = _configure_model_logging(model, directory, "models/batch_c.json")
                 worker_stats = _run_model_worker(model, 5, model_logger)
                 for handler in model_logger.handlers:
                     model_logger.removeHandler(handler)
                     handler.close()
             log_text = (
-                Path(directory) / "logs" / "worker_01.test_model.log"
+                Path(directory) / "logs" / "worker_01.batch_c.test_model.log"
             ).read_text(encoding="utf-8")
 
         self.assertEqual(worker_stats["attempts"], 0)

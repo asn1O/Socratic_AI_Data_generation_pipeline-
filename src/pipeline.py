@@ -88,11 +88,16 @@ def _generator_id() -> str:
     return os.getenv("DATASET_GENERATOR_ID", "unknown").strip() or "unknown"
 
 
+def _models_log_stem(models_path: Optional[str]) -> str:
+    """Return just the models JSON filename stem (no directory/extension), or a UUID fallback."""
+    return Path(models_path).stem if models_path else uuid.uuid4().hex
+
+
 def _configure_logging(models_path: Optional[str], data_dir: str) -> None:
     """Configure the run summary log with the generator identifier and models filename."""
     log_dir = Path(data_dir) / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
-    models_stem = Path(models_path).stem if models_path else uuid.uuid4().hex
+    models_stem = _models_log_stem(models_path)
     log_path = log_dir / f"{_generator_id()}.{models_stem}.log"
     formatter = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
 
@@ -113,10 +118,13 @@ def _configure_logging(models_path: Optional[str], data_dir: str) -> None:
         logger.addHandler(stream_handler)
 
 
-def _configure_model_logging(model: Model, data_dir: str) -> logging.Logger:
-    """Configure a file logger dedicated to one model and generator."""
+def _configure_model_logging(
+    model: Model, data_dir: str, models_path: Optional[str] = None
+) -> logging.Logger:
+    """Configure a file logger dedicated to one model, models JSON file, and generator."""
+    models_stem = _models_log_stem(models_path)
     model_logger = logging.getLogger(
-        f"pipeline.model.{_generator_id()}.{model.provider}.{model.model_name}"
+        f"pipeline.model.{_generator_id()}.{models_stem}.{model.provider}.{model.model_name}"
     )
     model_logger.setLevel(logging.INFO)
     model_logger.propagate = False
@@ -124,7 +132,7 @@ def _configure_model_logging(model: Model, data_dir: str) -> logging.Logger:
     log_dir = Path(data_dir) / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     model_stem = f"{model.provider}_{model.model_name}".replace("/", "_").replace(":", "_")
-    log_path = log_dir / f"{_generator_id()}.{model_stem}.log"
+    log_path = log_dir / f"{_generator_id()}.{models_stem}.{model_stem}.log"
     if not any(
         isinstance(handler, logging.FileHandler)
         and Path(handler.baseFilename) == log_path.resolve()
@@ -764,7 +772,7 @@ def run_pipeline(
                 _run_model_worker,
                 model,
                 iterations_per_model,
-                _configure_model_logging(model, data_dir),
+                _configure_model_logging(model, data_dir, models_path),
                 ws,
                 stop_event,
             )
