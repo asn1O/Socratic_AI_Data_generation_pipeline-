@@ -34,5 +34,329 @@
     "final_answer": "Gandhi halted the movement after the Chauri Chaura violence because he felt the movement was turning violent in many places and satyagrahis needed proper training in non-violence before mass struggles.",
     "transfer_example": null,
     "transfer_answer": null
+  },
+  {
+    "id": "math_b01_01",
+    "domain": "mathematics",
+    "topic": "CBSE 9-12 - Arithmetic and Geometric Progressions (AP/GP)",
+    "supports_transfer_example": true,
+    "question": "A student is comparing two savings plans, each requiring one deposit per month for five months. Plan A starts with a deposit of ₹500 and increases the deposit by a fixed ₹100 every month. Plan B also starts at ₹500, but increases each month's deposit by 20% of the previous month's deposit. Which plan results in a larger total amount deposited over the five months, and by how much? Explain why the two plans require different progression models.",
+    "core_principle": "An arithmetic progression models quantities that change by a constant difference, while a geometric progression models quantities that change by a constant ratio. The sum of the terms, rather than just the final term, determines the total accumulated amount.",
+    "key_steps": [
+      "Recognize that Plan A has a constant difference of ₹100, so its deposits form an AP with first term ₹500, common difference ₹100, and five terms.",
+      "Recognize that Plan B increases by 20% of the previous deposit, so each term is multiplied by 1.2; it forms a GP with first term ₹500, common ratio 1.2, and five terms.",
+      "Calculate the total for Plan A using the AP sum: S₅ = 5/2 × [2(500) + 4(100)] = ₹3,500.",
+      "Calculate the total for Plan B using the GP sum: S₅ = 500 × (1.2⁵ − 1)/(1.2 − 1) = ₹3,720.80, then compare the totals."
+    ],
+    "common_misconception": "Since both plans begin with an increase of ₹100 after the first deposit, a student may assume that Plan B also increases by a fixed ₹100 each month. However, its 20% increase is calculated on the previous month's deposit, so the additional amount changes every month.",
+    "final_answer": "Plan B deposits ₹3,720.80 in total, while Plan A deposits ₹3,500. Plan B deposits ₹220.80 more over the five months.",
+    "transfer_example": "Two machines produce items over four days. Machine A produces 10 more items each day than the previous day, starting at 50 items. Machine B starts at 50 items and increases its daily production by 10% each day. Which progression models each machine's production?",
+    "transfer_answer": "Machine A follows an AP with common difference 10; Machine B follows a GP with common ratio 1.1."
+  },
+  {
+    "id": "cs_b01_01",
+    "domain": "computer_science",
+    "topic": "DBMS - Normalization (1NF, 2NF, 3NF, BCNF)",
+    "supports_transfer_example": true,
+    "question": "Consider the relation ENROLMENT(StudentID, CourseID, InstructorID, StudentName, Grade). Assume every attribute contains atomic values. The stated functional dependencies are: StudentID → StudentName; (StudentID, CourseID) → InstructorID; (StudentID, CourseID) → Grade; and InstructorID → CourseID. Assume there are no additional independent functional dependencies. In this system, each instructor teaches only one course, and each student-course enrolment has one assigned instructor. Determine the candidate keys and the highest normal form of the original relation. Then propose a lossless decomposition into BCNF relations, explaining whether that decomposition preserves all the original functional dependencies without requiring joins.",
+    "core_principle": "Normalization reduces redundancy and update anomalies by organizing attributes according to their functional dependencies. 2NF removes partial dependencies on candidate keys, 3NF permits a non-superkey determinant when the dependent attribute is prime, while BCNF requires every non-trivial functional dependency to have a superkey as its determinant.",
+    "key_steps": [
+      "Since all attributes are atomic, the relation satisfies 1NF. Find the candidate keys: (StudentID, CourseID) determines all attributes, and (StudentID, InstructorID) also determines all attributes because InstructorID → CourseID. Both are minimal.",
+      "Identify StudentID → StudentName as a partial dependency: StudentID is a proper subset of both candidate keys, and StudentName is non-prime. Therefore, the original relation violates 2NF and its highest normal form is 1NF.",
+      "Separate STUDENT(StudentID, StudentName) from ENROLMENT_CORE(StudentID, CourseID, InstructorID, Grade). In ENROLMENT_CORE, the candidate keys remain (StudentID, CourseID) and (StudentID, InstructorID). The dependency InstructorID → CourseID has a prime attribute on its right-hand side, so the relation satisfies 3NF.",
+      "ENROLMENT_CORE violates BCNF because InstructorID is not a superkey. Decompose it into INSTRUCTOR_COURSE(InstructorID, CourseID) and STUDENT_INSTRUCTOR_GRADE(StudentID, InstructorID, Grade). Both are in BCNF, and the decomposition is lossless because InstructorID determines the attributes of INSTRUCTOR_COURSE. However, the original dependency (StudentID, CourseID) → InstructorID is not preserved as a dependency enforceable within an individual decomposed relation."
+    ],
+    "common_misconception": "A student may assume that every relation in 3NF must also be in BCNF, or that a dependency is automatically acceptable in BCNF whenever its right-hand attribute is prime. That condition is sufficient for 3NF, but BCNF still requires the determinant itself to be a superkey.",
+    "final_answer": "The candidate keys are (StudentID, CourseID) and (StudentID, InstructorID). The original relation is in 1NF but not 2NF because of StudentID → StudentName. A lossless BCNF decomposition is STUDENT(StudentID, StudentName), INSTRUCTOR_COURSE(InstructorID, CourseID), and STUDENT_INSTRUCTOR_GRADE(StudentID, InstructorID, Grade). The BCNF decomposition does not preserve all original functional dependencies locally; in particular, enforcing (StudentID, CourseID) → InstructorID requires a join or another suitable constraint.",
+    "transfer_example": "A relation R(Doctor, Patient, Ward) has candidate keys (Doctor, Patient) and (Doctor, Ward), with the functional dependency Ward → Patient. Is this relation in 3NF, BCNF, both, or neither?",
+    "transfer_answer": "It is in 3NF but not BCNF. Patient is a prime attribute, so Ward → Patient satisfies 3NF, but Ward is not a superkey, violating BCNF."
+  },
+  {
+    "id": "civ_b02_01",
+    "domain": "civics",
+    "topic": "CBSE 9-10 - Power sharing (Belgium vs Sri Lanka case studies)",
+    "supports_transfer_example": true,
+    "question": "Both Belgium and Sri Lanka are democracies with diverse linguistic communities, yet Belgium avoided civil war while Sri Lanka faced decades of violent conflict. Why did Sri Lanka's strictly majoritarian approach—despite being backed by a democratic majority—undermine national unity, whereas Belgium's complex power-sharing arrangement preserved it?",
+    "core_principle": "In a diverse democracy, unchecked majority rule (majoritarianism) alienates minorities and destabilizes the state, whereas prudential and moral power sharing builds mutual trust and long-term unity by giving all major groups a stake in governance.",
+    "key_steps": [
+      "Identify the demographic tension in both countries: Belgium had a Dutch-speaking majority nationally but a French-speaking majority in Brussels, while Sri Lanka had a Sinhala-speaking majority and a sizable Tamil-speaking minority.",
+      "Analyze how Sri Lanka's majoritarian measures (such as the 1956 Sinhala-only Act, preferential university and government job policies, and state protection of Buddhism) alienated Sri Lankan Tamils and eroded their trust in democratic institutions.",
+      "Contrast this with Belgium's accommodation model, which constitutionally guaranteed equal Dutch and French ministers in the central government, autonomous regional governments, equal representation in Brussels, and community governments for cultural and language matters.",
+      "Conclude that power sharing is both prudentially necessary (it prevents social conflict and national disintegration) and morally essential (it upholds the democratic spirit that people have a right to be consulted on how they are governed)."
+    ],
+    "common_misconception": "Students often assume that because democracy means 'rule by the majority,' any policy passed by a numerical majority is automatically fair and stable, or that dividing power among regions and communities weakens national unity.",
+    "final_answer": "Sri Lanka's majoritarianism used democratic majority power to marginalize the Tamil minority, fueling resentment and civil war. Belgium preserved unity by recognizing regional and cultural differences and sharing power across communities, showing that inclusive accommodation strengthens rather than weakens a diverse democracy.",
+    "transfer_example": "A newly formed country has two major linguistic groups: Group A makes up 70% of the national population, while Group B makes up 30% overall but 75% of the capital city. If the government proposes making Group A's language the sole official language to keep administration simple, what risk does this create and what power-sharing adjustment would address it?",
+    "transfer_answer": "Making Group A's language the sole official language risks alienating Group B and sparking ethnic tension or conflict; a power-sharing adjustment would recognize both languages officially and grant Group B regional or cultural autonomy (such as equal representation in the capital's government)."
+  },
+  {
+    "id": "mat_b03_01",
+    "domain": "mental_ability",
+    "topic": "Quantitative Aptitude - Average speed and relative motion (trains/boats)",
+    "supports_transfer_example": true,
+    "question": "A boat travels 30 km upstream and 30 km downstream in a total of 5 hours. The speed of the current is 2 km/h. Let the speed of the boat in still water be x km/h. Form the equation for total time, solve for x, and then compute the average speed for the whole journey (total distance divided by total time). Explain why the average speed is not simply the arithmetic mean of upstream and downstream speeds.",
+    "core_principle": "When equal distances are covered at different speeds, the average speed is the harmonic mean of the two speeds: 2ab/(a+b). Relative speeds upstream and downstream are (x − c) and (x + c); total time is the sum of the individual times.",
+    "key_steps": [
+      "Upstream speed = x − 2, downstream speed = x + 2. Time equation: 30/(x−2) + 30/(x+2) = 5.",
+      "Simplify: 30[(x+2)+(x−2)] / [(x−2)(x+2)] = 5 → 60x / (x² − 4) = 5 → 12x = x² − 4 → x² − 12x − 4 = 0.",
+      "Solve quadratic: x = [12 ± √(144 + 16)]/2 = [12 ± √160]/2 = [12 ± 4√10]/2 = 6 ± 2√10; take the positive physical root x = 6 + 2√10 ≈ 12.32 km/h.",
+      "Average speed = total distance / total time = 60 / 5 = 12 km/h, which equals the harmonic mean 2(x−2)(x+2)/(2x) and is less than the arithmetic mean of the two speeds."
+    ],
+    "common_misconception": "Students often average the upstream and downstream speeds arithmetically ((x−2)+(x+2))/2 = x and claim that is the average speed of the journey, forgetting that equal distances require the harmonic mean.",
+    "final_answer": "x = 6 + 2√10 km/h (≈ 12.32 km/h); average speed of journey = 12 km/h",
+    "transfer_example": "Same distances but current speed 3 km/h and total time 4 hours. Find the still-water speed and the journey average speed.",
+    "transfer_answer": "Still-water speed = 9 km/h; average speed of journey = 15 km/h"
+  },
+  {
+    "id": "cs_b03_01",
+    "domain": "computer_science",
+    "topic": "DBMS - ACID properties and transaction anomalies",
+    "supports_transfer_example": true,
+    "question": "Consider two concurrent transactions on a bank account with initial balance 1000: T1 reads the balance, adds 200 and writes back; T2 reads the same balance, subtracts 100 and writes back. Both commit. Describe the possible interleaving that produces a lost-update anomaly, state the final balance that results, identify which ACID property is violated, and explain how a locking-based concurrency-control mechanism restores that property.",
+    "core_principle": "The Isolation property of ACID guarantees that concurrent transactions appear to execute serially; when it is violated, anomalies such as lost updates occur because one transaction's write is overwritten by another that based its computation on a stale read. Proper locking (or equivalent isolation mechanisms) enforces serializability and thereby restores Isolation.",
+    "key_steps": [
+      "Identify a non-serial interleaving: T1 reads 1000, T2 reads 1000, T1 writes 1200, T2 writes 900 (or the symmetric order).",
+      "Observe that the final balance is 900 (or 1200), so one of the updates has been lost.",
+      "Recognize that the anomaly arises because the two transactions are not isolated from each other's intermediate results.",
+      "Conclude that Isolation is violated; a strict two-phase locking protocol would force one transaction to wait until the other commits, producing a serializable schedule and the correct final balance of 1100."
+    ],
+    "common_misconception": "Students frequently label the problem as a dirty-read or non-repeatable-read anomaly rather than a lost update, or they claim that Atomicity (instead of Isolation) is the property that fails.",
+    "final_answer": "Lost-update anomaly (final balance 900 or 1200 instead of 1100); Isolation violated; strict 2PL restores serializability",
+    "transfer_example": "Same two transactions but now T1 multiplies the balance by 1.1 and T2 subtracts 50. What is a possible lost-update final balance, and which property is still violated?",
+    "transfer_answer": "Possible finals 1050 or 1100 (instead of correct 1050 after serial order); Isolation still violated"
+  },
+  {
+    "id": "math_b03_01",
+    "domain": "mathematics",
+    "topic": "CBSE 9-12 - Applications of derivatives (maxima, minima, rates)",
+    "supports_transfer_example": true,
+    "question": "A rectangular field is to be fenced on three sides with a total of 240 m of fencing; the fourth side is along a straight river and needs no fence. Let the side parallel to the river be of length x metres. Express the area A as a function of x, find the critical points by differentiation, and determine the dimensions that maximize the enclosed area. Justify why the critical point is a maximum.",
+    "core_principle": "To maximize a quantity subject to a linear constraint, express the objective function in terms of a single variable, differentiate, set the derivative to zero to locate critical points, and use the second-derivative test (or first-derivative sign change) to confirm a local maximum.",
+    "key_steps": [
+      "Let the side parallel to the river be x; then the two perpendicular sides together use 240 − x metres, so each is (240 − x)/2. Area A(x) = x · (240 − x)/2 = 120x − (x²)/2.",
+      "Differentiate: A'(x) = 120 − x. Set A'(x) = 0 → x = 120.",
+      "Second derivative A''(x) = −1 < 0, so x = 120 yields a maximum.",
+      "Corresponding depth = (240 − 120)/2 = 60 m; maximum area = 120 × 60 = 7200 m²."
+    ],
+    "common_misconception": "Students often treat the fencing as enclosing all four sides (so perimeter 2x + 2y = 240) instead of three sides, or they forget to check the second-derivative test and simply declare any critical point a maximum.",
+    "final_answer": "Dimensions 120 m (parallel to river) by 60 m; maximum area 7200 m²",
+    "transfer_example": "Same problem but with only 180 m of fencing available. What are the maximizing dimensions?",
+    "transfer_answer": "90 m parallel to the river by 45 m depth"
+  },
+  {
+    "id": "phy_b03_01",
+    "domain": "physics",
+    "topic": "CBSE 9-12 - Newton's laws, tension, and friction",
+    "supports_transfer_example": true,
+    "question": "A block of mass 4 kg rests on a rough horizontal table (coefficient of kinetic friction μ = 0.25). It is connected by a light inextensible string that passes over a smooth light pulley at the edge of the table to a hanging block of mass 2 kg. The system is released from rest. Taking g = 10 m/s², find the acceleration of the system and the tension in the string. Explain the direction of friction and why the string remains taut.",
+    "core_principle": "For connected systems, the common acceleration is determined by the net unbalanced force divided by total mass after correctly identifying all external forces (including friction opposing relative motion) and applying Newton's second law to the system or to free-body diagrams of each body, with tension acting as an internal force that cancels in the overall equation.",
+    "key_steps": [
+      "Draw free-body diagrams: for the 4 kg block the forces are tension T toward the pulley, friction f = μN = 0.25 × 4 × 10 = 10 N opposing the impending motion (away from the pulley), and for the 2 kg block the forces are its weight 20 N downward and tension T upward.",
+      "Write Newton's second law for each body in the direction of motion: for hanging mass 20 − T = 2a; for table mass T − 10 = 4a.",
+      "Add the two equations to eliminate T: 20 − 10 = 6a → a = 10/6 ≈ 1.67 m/s².",
+      "Substitute back to find T = 20 − 2 × (10/6) = 20 − 20/6 ≈ 16.67 N; confirm the string stays taut because T is positive and both blocks accelerate consistently."
+    ],
+    "common_misconception": "Students often take friction acting in the wrong direction or forget that friction equals μ times normal force only for kinetic friction once motion begins, or they treat the hanging weight as if it alone determines acceleration without subtracting the friction contribution.",
+    "final_answer": "a = 5/3 m/s² (≈ 1.67 m/s²), T = 50/3 N (≈ 16.67 N)",
+    "transfer_example": "Replace the table mass by 6 kg and μ by 0.2 (g = 10). What are the new acceleration and tension?",
+    "transfer_answer": "a = 1 m/s², T = 18 N"
+  },
+  {
+    "id": "mat_b09_01",
+    "domain": "mental_ability",
+    "topic": "Pattern & Constraints - Clocks (angle between hands, overlap)",
+    "supports_transfer_example": true,
+    "question": "At 3:40 on a standard 12-hour analog clock, a student claims the smaller angle between the hour hand and the minute hand is 150 degrees, reasoning that the hour hand is at 3 and the minute hand is at 8 (5 spaces apart, so 5 × 30° = 150°). Is the student correct? Find the exact smaller angle between the two hands at 3:40.",
+    "core_principle": "On an analog clock, both hands move continuously: the minute hand moves 6 degrees per minute, while the hour hand moves 30 degrees per hour plus 0.5 degrees per minute.",
+    "key_steps": [
+      "Calculate the position of the minute hand from 12 o'clock: at 40 minutes, it is at 40 × 6° = 240° (pointing directly at the 8).",
+      "Recognize the student's error: the hour hand does not stay fixed on the 3; it moves continuously toward the 4 at 0.5° per minute.",
+      "Calculate the exact position of the hour hand from 12 o'clock: at 3:00 it is at 3 × 30° = 90°, and in 40 minutes it advances an extra 40 × 0.5° = 20°, placing it at 110°.",
+      "Find the angle between the hands: |240° - 110°| = 130° (which is already less than 180°, so it is the smaller angle)."
+    ],
+    "common_misconception": "Students frequently treat the hour hand as stationary on the current hour mark until the next hour strikes, ignoring the 0.5° per minute drift.",
+    "final_answer": "The student is incorrect. The hour hand moves 20° past the 3 in 40 minutes (to 110°), while the minute hand is at 240°, making the exact smaller angle 130°.",
+    "transfer_example": "What is the exact smaller angle between the hour hand and the minute hand at 2:30?",
+    "transfer_answer": "105° (the minute hand is at 30 × 6° = 180°, and the hour hand is at 2 × 30° + 30 × 0.5° = 75°; 180° - 75° = 105°)."
+  },
+  {
+    "id": "cs_b09_01",
+    "domain": "computer_science",
+    "topic": "OS - Race conditions, mutexes, and semaphores",
+    "supports_transfer_example": true,
+    "question": "Two threads, Thread A and Thread B, both execute the single line of code balance = balance + 10 on a shared variable balance initially set to 100, with no mutex or lock. A student argues that because balance = balance + 10 is a single line of code, it cannot be interrupted, so balance must always end up as 120. Explain why balance can actually end up as 110, and how a mutex prevents this.",
+    "core_principle": "High-level read-modify-write statements are not atomic at the CPU level; without mutual exclusion (such as a mutex), OS context switches can interleave their underlying instructions and cause race conditions (lost updates).",
+    "key_steps": [
+      "Break down balance = balance + 10 into its non-atomic CPU-level steps: (1) Load balance from memory into a register, (2) Add 10 to the register, and (3) Store the register value back to balance.",
+      "Trace a race condition schedule: Thread A loads 100 into its register, then gets preempted by the OS scheduler before storing; Thread B loads 100, adds 10, and stores 110 back to balance.",
+      "Follow Thread A's resumption: Thread A resumes with its stale register value (100), adds 10, and stores 110 back to balance, overwriting Thread B's update.",
+      "Explain how a mutex prevents this: wrapping the read-modify-write critical section in lock() and unlock() enforces mutual exclusion, forcing Thread B to wait until Thread A finishes storing 110 so Thread B reads 110 and stores 120."
+    ],
+    "common_misconception": "Students often assume that a single line of high-level code (like balance = balance + 10 or count++) executes atomically as one indivisible operation.",
+    "final_answer": "balance = balance + 10 compiles into separate load, add, and store instructions. If both threads load 100 before either stores its result, both compute and write 110, losing one update. A mutex prevents this by allowing only one thread at a time inside the critical section.",
+    "transfer_example": "A shared variable stock starts at 5. Thread 1 runs stock = stock - 2 and Thread 2 runs stock = stock - 1 concurrently without a mutex. What are all the possible final values of stock?",
+    "transfer_answer": "2, 3, or 4 (2 if they execute sequentially without overlap; 3 if both read 5 and Thread 1 writes last; 4 if both read 5 and Thread 2 writes last)."
+  },
+  {
+    "id": "phy_b08_01",
+    "domain": "physics",
+    "topic": "CBSE 9-12 - Ray optics (mirrors, lenses, total internal reflection)",
+    "supports_transfer_example": true,
+    "question": "A student claims that a concave mirror and a convex lens always form real images, and that a ray of light travelling through glass will always refract out when it reaches an air boundary. Examine these claims using the following independent situations. First, an object is placed 10 cm in front of a concave mirror with focal length 15 cm. Second, the same object is placed 10 cm in front of a convex lens with focal length 15 cm. Use the Cartesian sign convention to determine the image position and nature in each case. Finally, a ray travelling inside glass of refractive index 1.5 strikes a glass-air boundary at 45° to the normal. Determine whether it refracts out or undergoes total internal reflection, and explain why.",
+    "core_principle": "The nature of an image formed by a mirror or lens depends on the object's position relative to the focal point, not merely on whether the optical device is converging or diverging. Total internal reflection occurs only when light travels from an optically denser to a rarer medium and the angle of incidence exceeds the critical angle.",
+    "key_steps": [
+      "For the concave mirror, use u = -10 cm and f = -15 cm in the mirror formula 1/f = 1/v + 1/u. This gives v = +30 cm, indicating a virtual image behind the mirror.",
+      "For the convex lens, use u = -10 cm and f = +15 cm in the lens formula 1/f = 1/v - 1/u. This gives v = -30 cm, indicating a virtual image on the same side as the object. Both images are erect and magnified three times.",
+      "For the glass-air boundary, recognize that light is travelling from a denser medium to a rarer medium. Calculate the critical angle using sin C = 1/1.5 = 2/3, giving C approximately 41.8°.",
+      "Compare the incidence angle of 45° with the critical angle. Since 45° is greater than 41.8°, total internal reflection occurs rather than refraction into the air."
+    ],
+    "common_misconception": "A student may memorize that concave mirrors and convex lenses are converging devices and conclude that they always produce real images. Both can produce virtual, erect, magnified images when the object is inside the focal length. Another common misconception is that total internal reflection occurs at every boundary between glass and air, regardless of the angle of incidence.",
+    "final_answer": "The concave mirror forms a virtual, erect image 30 cm behind the mirror, with magnification +3. The convex lens forms a virtual, erect image 30 cm from the lens on the object's side, also with magnification +3. The critical angle for glass to air is approximately 41.8°. Since the incidence angle is 45°, total internal reflection occurs.",
+    "transfer_example": "A ray travelling inside glass of refractive index 1.5 strikes a glass-air boundary at 35° to the normal. Will it undergo total internal reflection or refract into the air?",
+    "transfer_answer": "It will refract into the air because the critical angle is approximately 41.8°, and the incidence angle of 35° is smaller than the critical angle."
+  },
+  {
+    "id": "cs_b07_01",
+    "domain": "computer_science",
+    "topic": "DSA - Hashing, collisions, and load factor",
+    "supports_transfer_example": true,
+    "question": "A hash table of fixed size m = 10 uses chaining to resolve collisions. After inserting 7 distinct keys the table contains three chains of lengths 1, 2 and 4 (the remaining slots empty). Calculate the current load factor. Then explain why a further insertion that lands in the longest chain increases the expected search cost more than an insertion that lands in an empty slot, and state the conventional load-factor threshold at which most implementations trigger rehashing.",
+    "core_principle": "Load factor α = n/m measures average chain length; under uniform hashing the expected search cost grows linearly with α, so keeping α below a threshold (commonly 0.7–0.75) bounds the cost and prompts rehashing to a larger table when the threshold is exceeded.",
+    "key_steps": [
+      "Compute load factor α = number of keys / table size = 7/10 = 0.7.",
+      "Note that the longest chain already has length 4; an insertion into that chain raises its length to 5, increasing the worst-case and the average search cost for keys that hash to the same slot.",
+      "An insertion into an empty slot creates a new chain of length 1 and does not lengthen any existing chain, so the increase in average cost is smaller.",
+      "Most practical implementations rehash when α exceeds approximately 0.7–0.75 to keep expected chain lengths (and therefore search times) acceptable."
+    ],
+    "common_misconception": "Students often believe that load factor only matters for open addressing and that chaining can tolerate arbitrarily high load factors without performance degradation, or they calculate load factor as the fraction of occupied slots rather than n/m.",
+    "final_answer": "Load factor = 0.7; insertion into the longest chain raises its length to 5 and hurts search cost more; rehash threshold ≈ 0.75",
+    "transfer_example": "Same table size 10; after 9 insertions the longest chain has length 5. What is the load factor and would a typical implementation rehash before the next insertion?",
+    "transfer_answer": "Load factor = 0.9; yes, it would already have rehashed"
+  },
+  {
+    "id": "phy_b07_01",
+    "domain": "physics",
+    "topic": "CBSE 9-12 - Rotational motion, torque, and moment of inertia",
+    "supports_transfer_example": true,
+    "question": "A solid cylinder of mass 4 kg and radius 0.2 m rolls without slipping down a rough incline of angle 30°. Taking g = 10 m/s² and moment of inertia of a solid cylinder about its axis as (1/2)MR², find the linear acceleration of the centre of mass and the magnitude of the frictional force acting on the cylinder. Explain why friction is necessary even though the cylinder is rolling.",
+    "core_principle": "For pure rolling without slipping the linear and angular accelerations are linked by a = Rα; the net force provides linear acceleration while the frictional torque provides the required angular acceleration, so friction both accelerates rotation and reduces net linear force.",
+    "key_steps": [
+      "Write the translational equation: mg sinθ − f = ma.",
+      "Write the rotational equation: torque τ = fR = Iα = (1/2)MR² · (a/R), which simplifies to f = (1/2)ma.",
+      "Substitute f into the translational equation: mg sinθ − (1/2)ma = ma → mg sinθ = (3/2)ma → a = (2/3)g sinθ = (2/3)·10·(1/2) = 10/3 m/s².",
+      "Then f = (1/2)m a = (1/2)·4·(10/3) = 20/3 N; friction is required to supply the torque that produces the angular acceleration needed for pure rolling."
+    ],
+    "common_misconception": "Students frequently treat the cylinder as sliding without rotation (so a = g sinθ and f = 0 or only kinetic friction), or they use the wrong moment of inertia factor, forgetting that friction both opposes translation and enables rotation.",
+    "final_answer": "a = 10/3 m/s² ≈ 3.33 m/s²; f = 20/3 N ≈ 6.67 N",
+    "transfer_example": "Replace the solid cylinder by a hollow thin cylindrical shell (I = MR²) of the same mass and radius on the same incline. What are the new acceleration and friction force?",
+    "transfer_answer": "a = 2.5 m/s²; f = 10 N"
+  },
+  {
+    "id": "mat_b06_01",
+    "domain": "mental_ability",
+    "topic": "Logical Deduction - Blood relations",
+    "supports_transfer_example": true,
+    "question": "Pointing to a photograph of a boy, Priya says, 'He is the son of the only daughter of my father's mother.' A student concludes that Priya must be the boy's mother. Is the student right? Trace the family tree step by step to determine how Priya is actually related to the boy.",
+    "core_principle": "In blood-relation puzzles, resolve nested phrases from the inside out (starting from the speaker) while strictly tracking each generation jump and gender constraint.",
+    "key_steps": [
+      "Start from the innermost phrase relative to the speaker: 'my father's mother' refers to Priya's paternal grandmother.",
+      "Move outward to 'the only daughter of my father's mother': since Priya's father is male, his mother's only daughter must be Priya's father's sister—that is, Priya's paternal aunt (not Priya herself, who is a generation below).",
+      "Apply the final link: 'the son of [Priya's paternal aunt]' means the boy is the child of Priya's aunt.",
+      "Conclude that the student is wrong—Priya is the boy's cousin, not his mother."
+    ],
+    "common_misconception": "Students often lose track of generations and assume that a phrase like 'the only daughter' refers to the speaker (Priya) herself, overlooking that the daughter belongs to Priya's grandmother's generation.",
+    "final_answer": "The student is incorrect. 'The only daughter of Priya's father's mother' is Priya's paternal aunt, so the boy (her son) is Priya's cousin.",
+    "transfer_example": "Pointing to a girl, Rohan (a boy) says, 'She is the daughter of the only son of my father's father.' How is the girl related to Rohan?",
+    "transfer_answer": "She is Rohan's sister ('my father's father' is Rohan's paternal grandfather, his 'only son' is Rohan's father, and his daughter is Rohan's sister)."
+  },
+  {
+    "id": "cs_b06_01",
+    "domain": "computer_science",
+    "topic": "Networks - HTTP, DNS resolution, and client-server flow",
+    "supports_transfer_example": true,
+    "question": "A user types https://shop.example.com/cart into a web browser and presses Enter. A student claims the browser immediately sends an HTTP GET request to shop.example.com, and the web server replies with its own IP address along with the webpage. Identify what is wrong with this mental model and trace the actual sequence of steps required before the browser receives the HTTP response.",
+    "core_principle": "Network routing requires IP addresses rather than domain names, so a client must first resolve a domain via DNS and establish a transport/security connection (TCP and TLS for HTTPS) before any HTTP request can be sent.",
+    "key_steps": [
+      "Identify the flaw: internet routers and TCP/IP packets cannot route directly to a human-readable domain name like shop.example.com; the browser must know the server's IP address before contacting it.",
+      "Step 1 (DNS Resolution): the browser checks its cache/OS cache and, if not found, queries a recursive DNS resolver to translate shop.example.com into the server's IP address.",
+      "Step 2 (Connection Setup): using that IP address, the browser establishes a TCP connection (3-way handshake) with the server and, because the URL uses https://, completes a TLS handshake to establish an encrypted channel.",
+      "Step 3 (HTTP Request/Response): over the established connection, the browser sends the HTTP GET /cart request (including the Host: shop.example.com header), and the web server replies with the HTTP response containing the webpage."
+    ],
+    "common_misconception": "Students often conflate DNS with HTTP, assuming the web server itself resolves its own domain name or that HTTP requests can travel across the internet using domain names without a prior IP lookup and TCP connection.",
+    "final_answer": "The browser cannot send an HTTP request to a domain name directly. It must first resolve shop.example.com to an IP address via DNS, then establish a TCP connection and a TLS handshake (for HTTPS) with that IP, and only then send the HTTP GET /cart request to receive the webpage.",
+    "transfer_example": "Suppose DNS lookups for news.example.org are completely broken, but the web server is still online at IP 93.184.216.34. Can a user still reach the server by typing http://93.184.216.34 directly into their browser, and why?",
+    "transfer_answer": "Yes, because supplying the IP address directly bypasses DNS resolution, allowing the browser to open a TCP connection and send the HTTP request straight to the server."
+  },
+  {
+    "id": "math_b06_01",
+    "domain": "mathematics",
+    "topic": "CBSE 9-12 - Quadratic equations and nature of roots",
+    "supports_transfer_example": true,
+    "question": "Find all real values of k for which the quadratic equation kx^2 - 6x + 3 = 0 has two distinct real roots. A student solves b^2 - 4ac > 0 and concludes k < 3. Is the student's answer completely correct, or did they miss a subtle constraint?",
+    "core_principle": "For ax^2 + bx + c = 0 to have two distinct real roots, both the discriminant must be strictly positive (b^2 - 4ac > 0) and the leading coefficient must be non-zero (a != 0) so the equation actually remains quadratic.",
+    "key_steps": [
+      "Identify the coefficients of kx^2 - 6x + 3 = 0: a = k, b = -6, and c = 3.",
+      "Apply the condition for two distinct real roots, D = b^2 - 4ac > 0: (-6)^2 - 4(k)(3) > 0, which simplifies to 36 - 12k > 0, giving k < 3.",
+      "Check the boundary/degeneracy condition for a quadratic equation: what happens if k = 0? Substituting k = 0 gives -6x + 3 = 0, a linear equation with only one root (x = 1/2), not two.",
+      "Combine both constraints to conclude that the student missed k != 0; the complete answer is k < 3 and k != 0."
+    ],
+    "common_misconception": "Students routinely apply the discriminant formula mechanically and forget to check that the leading coefficient a != 0 whenever the parameter appears in the x^2 term.",
+    "final_answer": "The student's answer is incomplete. While b^2 - 4ac > 0 gives k < 3, k cannot be 0 (since k = 0 reduces the equation to linear -6x + 3 = 0 with only one root). Therefore, k < 3 and k != 0.",
+    "transfer_example": "For what real value(s) of k does the quadratic equation (k - 2)x^2 + 4x + 2 = 0 have two equal real roots?",
+    "transfer_answer": "k = 4 (setting D = 16 - 8(k - 2) = 0 gives 32 - 8k = 0, so k = 4, and checking the leading coefficient confirms k - 2 = 2 != 0)."
+  },
+  {
+    "id": "phy_b11_01",
+    "domain": "physics",
+    "topic": "CBSE 9-12 - Rotational motion, torque, and moment of inertia",
+    "supports_transfer_example": true,
+    "question": "Two flywheels have the same mass of 2 kg and radius of 0.5 m. Flywheel A is a uniform solid disc, while flywheel B is a thin ring. Both rotate about an axle passing through their centres and perpendicular to their planes. A tangential force of 4 N is applied at the rim of each flywheel. Calculate the torque and angular acceleration produced in each case. Would applying the same 4 N force radially towards the centre instead produce the same rotational effect? Explain why the two flywheels respond differently despite having identical masses and radii. Assume friction is negligible.",
+    "core_principle": "Torque measures the turning effect of a force and depends on both its magnitude and perpendicular distance from the axis of rotation. Moment of inertia depends on how mass is distributed relative to the axis, and angular acceleration is determined by the ratio of net torque to moment of inertia.",
+    "key_steps": [
+      "Calculate the torque for the tangential force using τ = rF sin θ. With r = 0.5 m, F = 4 N, and θ = 90°, the torque is 2 N m for each flywheel. For a radial force, θ = 0°, so the torque is zero.",
+      "Calculate the moments of inertia using the appropriate formulas. For the solid disc, I = 1/2 MR² = 0.25 kg m². For the thin ring, I = MR² = 0.5 kg m².",
+      "Apply τ = Iα to determine angular acceleration. The disc has α = 2/0.25 = 8 rad/s², while the ring has α = 2/0.5 = 4 rad/s².",
+      "Explain the difference by considering mass distribution: more of the ring's mass is concentrated farther from the axis, giving it twice the moment of inertia and half the angular acceleration under the same torque."
+    ],
+    "common_misconception": "A student may assume that objects with the same mass and radius must have the same moment of inertia. This ignores how mass is distributed within the object. Another common mistake is to assume that any force applied at the rim produces maximum torque, overlooking the angle between the force and the radius.",
+    "final_answer": "Both flywheels experience a torque of 2 N m under the tangential force. The solid disc has a moment of inertia of 0.25 kg m² and angular acceleration of 8 rad/s². The thin ring has a moment of inertia of 0.5 kg m² and angular acceleration of 4 rad/s². A radial force produces zero torque because its line of action passes through the axis.",
+    "transfer_example": "A solid disc of mass 4 kg and radius 0.5 m experiences a tangential torque of 2 N m about its central axis. What angular acceleration does it acquire?",
+    "transfer_answer": "Its moment of inertia is I = 1/2 × 4 × 0.5² = 0.5 kg m². Therefore, α = τ/I = 2/0.5 = 4 rad/s²."
+  },
+  {
+    "id": "cs_b11_01",
+    "domain": "computer_science",
+    "topic": "OS - CPU scheduling algorithms (FCFS, SJF, Round Robin)",
+    "supports_transfer_example": true,
+    "question": "A CPU must schedule three processes with the following arrival times and CPU burst times: P1 arrives at 0 ms and requires 5 ms, P2 arrives at 1 ms and requires 3 ms, and P3 arrives at 2 ms and requires 1 ms. Compare FCFS, non-preemptive SJF, and Round Robin with a time quantum of 2 ms. For Round Robin, assume that processes arriving exactly when a time quantum expires are added to the ready queue before the expired process is requeued. Calculate the average waiting time under each algorithm. Which algorithm performs best for this workload, and why might that algorithm not be ideal for every operating system workload?",
+    "core_principle": "CPU scheduling algorithms differ in how they allocate processor time and balance waiting time, fairness, and responsiveness. SJF can minimize average waiting time for a particular set of processes, while Round Robin provides regular CPU access and is useful for interactive workloads. A scheduling algorithm that performs best under one workload is not necessarily best under another.",
+    "key_steps": [
+      "For FCFS, execute processes in arrival order: P1 from 0–5 ms, P2 from 5–8 ms, and P3 from 8–9 ms. Their waiting times are 0 ms, 4 ms, and 6 ms respectively, giving an average of 10/3 ms.",
+      "For non-preemptive SJF, recognize that only P1 is available at time 0, so it executes from 0–5 ms. Then P3 executes from 5–6 ms, followed by P2 from 6–9 ms. Their waiting times are 0 ms, 3 ms, and 5 ms respectively, giving an average of 8/3 ms.",
+      "For Round Robin, construct the execution sequence: P1 (0–2), P2 (2–4), P3 (4–5), P1 (5–7), P2 (7–8), and P1 (8–9). The completion times are 9 ms, 8 ms, and 5 ms respectively.",
+      "Calculate Round Robin waiting times using waiting time = completion time − arrival time − burst time. This gives 4 ms for P1, 4 ms for P2, and 2 ms for P3, resulting in an average of 10/3 ms. Compare all three averages and consider the trade-off between short waiting times and fairness."
+    ],
+    "common_misconception": "A student may assume that SJF immediately interrupts a currently running process whenever a shorter process arrives. That describes preemptive Shortest Remaining Time First, not non-preemptive SJF. Another common mistake is to confuse turnaround time with waiting time when calculating the averages.",
+    "final_answer": "FCFS has an average waiting time of 10/3 ms (approximately 3.33 ms). Non-preemptive SJF has an average of 8/3 ms (approximately 2.67 ms). Round Robin has an average of 10/3 ms (approximately 3.33 ms). SJF performs best for this workload, but it can cause starvation of long processes if short processes continually arrive. Round Robin provides more regular CPU access and is generally more suitable for interactive systems.",
+    "transfer_example": "Three processes arrive simultaneously with CPU burst times of 4 ms, 1 ms, and 2 ms. Under non-preemptive SJF, determine their execution order and the average waiting time.",
+    "transfer_answer": "The execution order is the 1 ms process, the 2 ms process, and then the 4 ms process. Their waiting times are 0 ms, 1 ms, and 3 ms, giving an average of 4/3 ms (approximately 1.33 ms)."
+  },
+  {
+    "id": "math_b11_01",
+    "domain": "mathematics",
+    "topic": "CBSE 9-12 - Definite integration and area intuition",
+    "supports_transfer_example": true,
+    "question": "Consider the straight line represented by y = x − 2 over the interval from x = 0 to x = 4. A student calculates the definite integral of this function over the interval and obtains zero. The student concludes that the area between the line and the x-axis is also zero. Is this conclusion correct? Calculate both the definite integral and the total geometric area between the line and the x-axis. Explain how the same interval can have zero signed area but a non-zero geometric area.",
+    "core_principle": "A definite integral represents signed area: regions above the x-axis contribute positively, while regions below it contribute negatively. The total geometric area between a curve and the x-axis requires adding the magnitudes of these regions, which can be found by splitting the interval at the points where the function changes sign or by integrating the absolute value of the function.",
+    "key_steps": [
+      "Find where the function crosses the x-axis by solving x − 2 = 0, giving x = 2. The function is negative on [0, 2] and positive on [2, 4].",
+      "Calculate the signed integral over the first interval: ∫₀² (x − 2) dx = −2. This region contributes negative area because the line lies below the x-axis.",
+      "Calculate the signed integral over the second interval: ∫₂⁴ (x − 2) dx = +2. Adding the two contributions gives a definite integral of zero.",
+      "For geometric area, add the magnitudes instead of the signed values: 2 + 2 = 4 square units. Explain that equal positive and negative contributions cancel in the definite integral but do not eliminate the actual area."
+    ],
+    "common_misconception": "A student may assume that a definite integral always gives the total geometric area and must therefore be non-negative. In reality, it gives net signed area. Negative contributions below the x-axis can cancel positive contributions above it, even though both regions have positive geometric area.",
+    "final_answer": "The definite integral is zero because the negative signed area from x = 0 to x = 2 cancels the positive signed area from x = 2 to x = 4. However, the total geometric area is 2 + 2 = 4 square units. The student's conclusion is incorrect.",
+    "transfer_example": "For the function y = x − 1 over the interval [0, 3], calculate the definite integral and the total geometric area between the line and the x-axis.",
+    "transfer_answer": "The definite integral is ∫₀³ (x − 1) dx = 3/2 square units as signed area. The geometric area is 1/2 + 2 = 5/2 square units."
   }
 ]

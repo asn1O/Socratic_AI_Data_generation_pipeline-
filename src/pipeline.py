@@ -10,6 +10,7 @@ import re
 import sys
 import threading
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -88,10 +89,11 @@ def _generator_id() -> str:
 
 
 def _configure_logging(models_path: Optional[str], data_dir: str) -> None:
-    """Configure the run summary log with the generator identifier."""
+    """Configure the run summary log with the generator identifier and models filename."""
     log_dir = Path(data_dir) / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
-    log_path = log_dir / f"{_generator_id()}.log"
+    models_stem = Path(models_path).stem if models_path else uuid.uuid4().hex
+    log_path = log_dir / f"{_generator_id()}.{models_stem}.log"
     formatter = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
 
     if not any(

@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 
 from src.pipeline import (
     _classify_failure_reason,
+    _configure_logging,
     _configure_model_logging,
     _count_model_conversations,
     _format_duration,
@@ -17,6 +18,7 @@ from src.pipeline import (
     _run_model_worker,
     _structural_failure_reason,
     load_models,
+    logger as pipeline_logger,
     normalize_iterations,
     run_pipeline,
     save_models,
@@ -38,6 +40,41 @@ class FakeModel:
 
 
 class PipelineQuotaAccountingTests(unittest.TestCase):
+    def test_main_log_filename_uses_uuid_fallback_when_models_path_missing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            before = list(pipeline_logger.handlers)
+            with patch.dict(os.environ, {"DATASET_GENERATOR_ID": "worker_01"}):
+                _configure_logging(None, directory)
+                _configure_logging(None, directory)
+            try:
+                logs = sorted((Path(directory) / "logs").glob("worker_01.*.log"))
+                self.assertEqual(len(logs), 2)
+                for log in logs:
+                    parts = log.name.split(".")
+                    self.assertEqual(len(parts), 3)
+                    self.assertEqual(parts[0], "worker_01")
+                    self.assertEqual(len(parts[1]), 32)
+            finally:
+                for handler in list(pipeline_logger.handlers):
+                    if handler not in before:
+                        pipeline_logger.removeHandler(handler)
+                        handler.close()
+
+    def test_main_log_filename_contains_generator_and_models_filename(self):
+        with tempfile.TemporaryDirectory() as directory:
+            models_path = Path(directory) / "google_batch.json"
+            expected_log = Path(directory) / "logs" / "worker_01.google_batch.log"
+            before = list(pipeline_logger.handlers)
+            with patch.dict(os.environ, {"DATASET_GENERATOR_ID": "worker_01"}):
+                _configure_logging(str(models_path), directory)
+            try:
+                self.assertTrue(expected_log.exists())
+            finally:
+                for handler in list(pipeline_logger.handlers):
+                    if handler not in before:
+                        pipeline_logger.removeHandler(handler)
+                        handler.close()
+
     def test_model_log_filename_contains_generator_and_model(self):
         model = FakeModel()
         with tempfile.TemporaryDirectory() as directory:
