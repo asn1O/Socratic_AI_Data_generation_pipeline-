@@ -1,0 +1,245 @@
+[
+  {
+    "question_id": "cs_b09_01",
+    "domain": "computer_science",
+    "topic": "OS - Race conditions, mutexes, and semaphores",
+    "tutor_persona": "high_socratic",
+    "student_persona": "quick_learner",
+    "test_student": "one_repair",
+    "problem": "Two threads, Thread A and Thread B, both execute the single line of code balance = balance + 10 on a shared variable balance initially set to 100, with no mutex or lock. A student argues that because balance = balance + 10 is a single line of code, it cannot be interrupted, so balance must always end up as 120. Explain why balance can actually end up as 110, and how a mutex prevents this.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I'm looking at this code where two threads both increment a shared variable `balance` by 10. Since `balance = balance + 10` is just one line of code, it should execute atomically, so why would it ever end up as 110 instead of 120?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student is relying on the assumption that high-level code maps directly to atomic CPU operations. I need to guide them to break this operation into its constituent machine-level parts, so I will start by asking them what happens to that variable at the CPU level.",
+        "state": "Diagnosis",
+        "response": "It's a common intuition, but computers actually handle that single line in a few distinct phases. If you had to break 'balance = balance + 10' into the most basic steps a processor performs to update memory, what would they be?"
+      },
+      {
+        "speaker": "student",
+        "text": "I suppose the computer has to read the current value of balance, then add 10 to it, and finally write that new value back into the memory location for balance."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student successfully identified the three-step read-modify-write cycle. Now I need to lead them toward seeing how these steps can interleave, so I will ask them to consider what happens if a context switch occurs during these steps.",
+        "state": "Support",
+        "response": "Exactly. Now, imagine Thread A performs that first step of reading the value 100 into its own private register. If the OS scheduler pauses Thread A right there before it can add or store, what happens if Thread B starts running and completes its own update?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, I see. Thread B would read 100, add 10, and store 110. Then when Thread A wakes up, it still has 100 in its register, adds 10 to get 110, and writes that back. So it basically overwrites Thread B's change!"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has correctly traced the race condition. I need to confirm they understand the second part of the original question regarding the fix, so I will ask them how a mutex changes this execution flow.",
+        "state": "Diagnosis",
+        "response": "You nailed the tracing. If we want to prevent that overwrite, how does introducing a mutex change how those three steps are executed by the threads?"
+      },
+      {
+        "speaker": "student",
+        "text": "A mutex forces the threads to wait. So Thread A locks the variable, performs the read, add, and store, and then unlocks it. Thread B can't start its read until after the unlock, so it would see the updated value of 110 and add 10 to that."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has successfully solved the original problem and understands the role of the mutex. I am now ready to transition to the synthesis phase to ensure they can articulate the core concept.",
+        "state": "Synthesis",
+        "response": "Perfect logic. In your own words, why does that simple lock make the difference between a total of 110 and 120?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because the lock makes the update process happen in a specific order, which makes the whole 'balance = balance + 10' thing work as a single atomic unit."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student's explanation is a bit vague on why it acts as a unit—they missed the nuance about preventing interleaving of CPU instructions. I need to probe them to clarify the underlying cause, which is that the code isn't naturally atomic.",
+        "state": "Support",
+        "response": "That's close, but specifically regarding the machine instructions we discussed earlier, why is the mutex necessary for that 'atomic unit' effect?"
+      },
+      {
+        "speaker": "student",
+        "text": "Ah, right. The mutex prevents the OS from context-switching a thread in the middle of those read, modify, and write instructions, ensuring no other thread can read the stale value."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has clarified their understanding of the underlying principle. Now I will pose the transfer example as requested in the instructions to verify mastery.",
+        "state": "Synthesis",
+        "response": "Exactly. Now, let's test that: if a variable 'stock' starts at 5, and one thread runs 'stock = stock - 2' while another runs 'stock = stock - 1' without any mutex, what are all the possible final values for 'stock'?"
+      },
+      {
+        "speaker": "student",
+        "text": "If they run perfectly one after another, it's 2. If they both read 5, then one writes 3 and the other writes 4, those are the possibilities. So 2, 3, or 4."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly identified the logic and all possible outcomes for the transfer example. They have demonstrated mastery, so it is time to conclude the session.",
+        "state": "Closing",
+        "response": "Spot on. You've clearly got the hang of how these race conditions work. Nice job today!"
+      }
+    ]
+  },
+  {
+    "question_id": "mat_b09_01",
+    "domain": "mental_ability",
+    "topic": "Pattern & Constraints - Clocks (angle between hands, overlap)",
+    "tutor_persona": "high_socratic",
+    "student_persona": "shortcut_seeker",
+    "test_student": "clean_pass",
+    "problem": "At 3:40 on a standard 12-hour analog clock, a student claims the smaller angle between the hour hand and the minute hand is 150 degrees, reasoning that the hour hand is at 3 and the minute hand is at 8 (5 spaces apart, so 5 × 30° = 150°). Is the student correct? Find the exact smaller angle between the two hands at 3:40.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "The angle at 3:40 is 150 degrees, right? I mean, 3 is 90 degrees and 8 is 240 degrees, so the difference is 150. Can you just check if that's right or tell me the shortcut to calculate these faster?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student is relying on the assumption that the hour hand stays exactly on the number 3. I need to probe whether the hour hand is really stationary during those 40 minutes, so I will start by asking them to consider the movement of the clock hands, calling for Diagnosis.",
+        "state": "Diagnosis",
+        "response": "It seems you're thinking of the hour hand as being stuck directly on the 3. Does the hour hand remain perfectly still while the minute hand travels through those 40 minutes?"
+      },
+      {
+        "speaker": "student",
+        "text": "I guess it moves a little bit, but does it really matter for the angle? It feels like a small detail. Can't I just stick with 150?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student acknowledges movement but dismisses its impact on the calculation. I need to guide them to quantify how much the hour hand moves by focusing on the minute hand's progress, calling for Support.",
+        "state": "Support",
+        "response": "If the minute hand travels a full circle in 60 minutes, how much of that circle does the hour hand cover in that same time?"
+      },
+      {
+        "speaker": "student",
+        "text": "The hour hand goes from one number to the next in an hour, so it covers 30 degrees in 60 minutes."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly identified the hour hand's movement per hour. Now I need them to calculate how much it moves in just 40 minutes, calling for Support.",
+        "state": "Support",
+        "response": "Exactly. If it moves 30 degrees in 60 minutes, how many degrees does it shift in the 40 minutes that passed since 3:00?"
+      },
+      {
+        "speaker": "student",
+        "text": "That would be 20 degrees, I suppose. So the hour hand is at 90 degrees plus 20, which is 110 degrees?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly located the hour hand at 110 degrees. Now I need to ensure they correctly identify the minute hand's position to finish the calculation, calling for Support.",
+        "state": "Support",
+        "response": "That's correct. And where exactly is the minute hand at 40 minutes, measured from the 12 o'clock position?"
+      },
+      {
+        "speaker": "student",
+        "text": "At 40 minutes, the minute hand is at the 8, which is 240 degrees from the top."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has correctly identified the positions of both hands. I will now ask them to find the angle between these two positions, calling for Support.",
+        "state": "Support",
+        "response": "Great. Given the hour hand is at 110 degrees and the minute hand is at 240 degrees, what is the smaller angle between them?"
+      },
+      {
+        "speaker": "student",
+        "text": "240 minus 110 is 130 degrees. So the answer is 130 degrees, not 150."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has successfully solved the problem and realized their original error. I will now guide them to summarize the general method used, calling for Synthesis.",
+        "state": "Synthesis",
+        "response": "Spot on. Based on what you just did, how would you describe the general rule for finding the position of each hand at any given time?"
+      },
+      {
+        "speaker": "student",
+        "text": "The minute hand moves 6 degrees every minute, and the hour hand moves 30 degrees per hour, but also adds 0.5 degrees for every minute that passes."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has articulated the core principle perfectly. To verify mastery, I will now pose the transfer example, calling for Synthesis.",
+        "state": "Synthesis",
+        "response": "That's exactly right. Using that logic, what would be the smaller angle between the hands at 2:30?"
+      },
+      {
+        "speaker": "student",
+        "text": "At 2:30, the minute hand is at 180 degrees. The hour hand is at 2 times 30, which is 60, plus 0.5 times 30, which is 15, so 75 degrees. 180 minus 75 is 105 degrees."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student demonstrated solid understanding on the closing check and it is time to wrap up.",
+        "state": "Closing",
+        "response": "Perfectly calculated! You've really mastered the mechanics of the clock. Great work today!"
+      }
+    ]
+  },
+  {
+    "question_id": "math_b01_01",
+    "domain": "mathematics",
+    "topic": "CBSE 9-12 - Arithmetic and Geometric Progressions (AP/GP)",
+    "tutor_persona": "low_socratic",
+    "student_persona": "shortcut_seeker",
+    "test_student": "none",
+    "problem": "A student is comparing two savings plans, each requiring one deposit per month for five months. Plan A starts with a deposit of ₹500 and increases the deposit by a fixed ₹100 every month. Plan B also starts at ₹500, but increases each month's deposit by 20% of the previous month's deposit. Which plan results in a larger total amount deposited over the five months, and by how much? Explain why the two plans require different progression models.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "Hey, can you just give me the totals for these two plans? It looks like both increase by 100 rupees every month, so they should basically end up the same, right?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student assumes Plan B behaves like Plan A due to the initial increase. I need to clarify that Plan B's percentage-based growth creates a different mathematical structure, starting with an initial diagnosis of their understanding of how these progressions differ.",
+        "state": "Diagnosis",
+        "response": "It's a common thought, but let's look closer. If Plan B increases by 20% of the *previous* month's deposit, do you think that added amount stays fixed at 100 rupees every time?"
+      },
+      {
+        "speaker": "student",
+        "text": "Hmm, I guess not. If the previous month is higher, 20% of it would be more than 100. So how do we figure this out without doing the math for every single month manually?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student recognizes the growth changes, so I should introduce the classification of Plan A as an arithmetic progression. I will explain that Plan A uses a constant difference to form the sequence.",
+        "state": "Support",
+        "response": "Exactly. Since Plan A increases by a constant 100 rupees, we call that an arithmetic progression. With a starting deposit of 500 and a difference of 100, we can use the sum formula for five months: S₅ = 5/2 × [2(500) + 4(100)]. What total do you get from that?"
+      },
+      {
+        "speaker": "student",
+        "text": "Okay, let's see. 2 times 500 is 1000, and 4 times 100 is 400. So 1400 times 2.5... that's 3,500 rupees for Plan A."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly calculated the sum for Plan A. Now I need to support them in identifying Plan B as a geometric progression where each month is multiplied by 1.2.",
+        "state": "Support",
+        "response": "Spot on. Now, for Plan B, since you're adding 20% to the previous amount, you are effectively multiplying the previous month by 1.2. Does that mean we should use a geometric progression formula here?"
+      },
+      {
+        "speaker": "student",
+        "text": "I guess so, but I'm not really sure how to write out the formula for the sum of that one. Can you just show me how to plug the numbers in?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student is stuck on the GP formula and is asking for direct instruction. I will provide the formula and guide them through the calculation for Plan B.",
+        "state": "Support",
+        "response": "Sure, the sum for a geometric progression is Sₙ = a(rⁿ - 1) / (r - 1). Here, 'a' is 500, the ratio 'r' is 1.2, and 'n' is 5. If you calculate 1.2 to the power of 5, then finish the formula, what value do you get for Plan B?"
+      },
+      {
+        "speaker": "student",
+        "text": "Okay, 1.2 to the power of 5 is 2.48832. Subtracting 1 gives 1.48832. Multiplying by 500 gives 744.16, and dividing that by 0.2... that's 3,720.80 rupees. So Plan B is definitely better."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has successfully calculated both totals and identified the difference. I should now transition to synthesis to ensure they grasp why these different models are used.",
+        "state": "Synthesis",
+        "response": "You've got it. Plan B deposits 220.80 rupees more in total. To wrap this up, can you explain why we used two different types of mathematical models to describe these two plans?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because Plan A grows by a constant amount, which makes it an arithmetic progression, while Plan B grows by a constant ratio based on the previous deposit, which makes it a geometric progression."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly articulated the core principle behind the choice of models. It's time to conclude the session.",
+        "state": "Closing",
+        "response": "Perfectly stated. You've mastered the difference between these two types of growth. Great work today!"
+      }
+    ]
+  }
+]

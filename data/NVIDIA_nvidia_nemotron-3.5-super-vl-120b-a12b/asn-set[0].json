@@ -1,0 +1,265 @@
+[
+  {
+    "question_id": "civ_b02_01",
+    "domain": "civics",
+    "topic": "CBSE 9-10 - Power sharing (Belgium vs Sri Lanka case studies)",
+    "tutor_persona": "low_socratic",
+    "student_persona": "quick_learner",
+    "test_student": "one_repair",
+    "problem": "Both Belgium and Sri Lanka are democracies with diverse linguistic communities, yet Belgium avoided civil war while Sri Lanka faced decades of violent conflict. Why did Sri Lanka's strictly majoritarian approach—despite being backed by a democratic majority—undermine national unity, whereas Belgium's complex power-sharing arrangement preserved it?",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "Since both are democracies, shouldn't the majority just decide? In Sri Lanka, most people are Sinhala-speaking, so making Sinhala the official language seems fair and democratic. I don't see why that would lead to civil war."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student is relying on the idea that majority decisions are inherently fair and stable, overlooking how minorities experience exclusion. I need to probe whether they see the difference between numerical dominance and legitimate governance before explaining further.",
+        "state": "Diagnosis",
+        "response": "That's a common assumption—if most people support something, it seems right. But do you think a minority group would still feel like equal citizens if their language and culture were completely ignored by the government?"
+      },
+      {
+        "speaker": "student",
+        "text": "I suppose not. They might feel left out, but wasn't it still legal since the Sinhala majority passed those laws through proper democratic procedures?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student is treating legality and majority approval as sufficient for fairness, which is the core misconception. I need to directly explain how Sri Lanka's majoritarian policies alienated Tamils and eroded trust before moving to Belgium.",
+        "state": "Support",
+        "response": "Legality isn't the same as legitimacy. In Sri Lanka, the 1956 Sinhala-only Act and preferences in government jobs and universities made Tamils feel like second-class citizens. Belgium, by contrast, has a Dutch-speaking majority nationally but a French-speaking majority in Brussels, so neither group could simply dominate the other."
+      },
+      {
+        "speaker": "student",
+        "text": "So even if it was legal, it destroyed trust because Tamils had no real say in decisions affecting them."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly connected Sri Lanka's majoritarianism to lost trust. Now I need to contrast this with Belgium's constitutional power-sharing arrangements to complete the comparison.",
+        "state": "Support",
+        "response": "Exactly. Belgium avoided that by guaranteeing equal Dutch and French ministers in the central government, creating autonomous regional governments, ensuring equal representation in Brussels, and setting up community governments for language and cultural matters."
+      },
+      {
+        "speaker": "student",
+        "text": "So Belgium shared power across communities instead of letting one group dominate, while Sri Lanka excluded the Tamils."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student grasps the contrast but hasn't yet articulated why power sharing is necessary rather than weakening. I should check whether they see prudential and moral reasons before summarizing.",
+        "state": "Diagnosis",
+        "response": "You've got the contrast. Do you think dividing power like that weakens national unity, or does it actually help keep a diverse country together?"
+      },
+      {
+        "speaker": "student",
+        "text": "It helps keep it together. In Sri Lanka, majority rule led to resentment and civil war. In Belgium, sharing power prevented conflict even though it was more complicated."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has reached the correct conclusion on the original problem and understands both the historical contrast and the underlying logic. It is time to state the general principle and test it with a new case.",
+        "state": "Synthesis",
+        "response": "That's exactly right. The core principle is that unchecked majority rule alienates minorities and destabilizes a diverse democracy, while power sharing builds trust and long-term unity by giving every major group a stake in government. Now let's apply this: imagine a new country where Group A is 70% of the population, but Group B is 30% nationally and 75% of the capital city. If the government makes Group A's language the sole official language to keep administration simple, what risk does this create and what power-sharing adjustment would address it?"
+      },
+      {
+        "speaker": "student",
+        "text": "Group A should make their language official since they're the clear majority, but maybe allow Group B to celebrate their culture privately. That keeps administration simple and avoids splitting the country."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student is reverting to majoritarian thinking by accepting Group A's sole official language despite Group B's strong local majority in the capital. I need to clarify that numerical dominance doesn't justify erasing a concentrated minority, and propose bilingual recognition plus capital autonomy.",
+        "state": "Support",
+        "response": "The risk is that Group B, especially in the capital where they are 75%, would feel alienated and tensions could rise. The adjustment is to recognize both languages officially and give Group B real power in the capital, such as equal representation in its government."
+      },
+      {
+        "speaker": "student",
+        "text": "The sole official language would alienate Group B and could spark ethnic tension, especially in the capital. The fix is to make both languages official and grant Group B regional or cultural autonomy, like equal representation in the capital government."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student corrected the transfer example accurately after the repair and demonstrated solid understanding of the core principle. It is time to wrap up.",
+        "state": "Closing",
+        "response": "Nice work—you've got it. Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "cs_b06_01",
+    "domain": "computer_science",
+    "topic": "Networks - HTTP, DNS resolution, and client-server flow",
+    "tutor_persona": "high_socratic",
+    "student_persona": "careless_executor",
+    "test_student": "one_repair",
+    "problem": "A user types https://shop.example.com/cart into a web browser and presses Enter. A student claims the browser immediately sends an HTTP GET request to shop.example.com, and the web server replies with its own IP address along with the webpage. Identify what is wrong with this mental model and trace the actual sequence of steps required before the browser receives the HTTP response.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I think the browser just sends an HTTP GET request straight to shop.example.com, and then the server replies with its own IP address along with the webpage."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student is treating the domain name as something routers can route to directly and thinks the web server provides its own IP, which skips the need for a prior lookup. I will probe that assumption with one open question about what internet routing actually uses, staying in Diagnosis.",
+        "state": "Diagnosis",
+        "response": "When you say the browser sends the request to shop.example.com, what does the network actually use to route packets across the internet — a domain name or something else?"
+      },
+      {
+        "speaker": "student",
+        "text": "I guess routers can't route to a name like that, they need an IP address. But I thought DNS happens on the web server side—like the server gives you its IP when you contact it?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student still sees DNS as something the web server provides after contact, which creates a circular dependency. I will expose that circularity with a targeted question about how the browser reaches the server to ask for the IP in the first place, staying in Diagnosis.",
+        "state": "Diagnosis",
+        "response": "If the server had to tell you its IP first, how would your browser reach the server in the first place to ask?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, right, that would be circular. So the browser must ask a DNS server to turn shop.example.com into an IP address first."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly identifies DNS resolution but hasn't addressed what happens between getting the IP and sending HTTP. I will ask what must happen after obtaining the IP to nudge them toward the transport connection, calling for Support.",
+        "state": "Support",
+        "response": "You've got the DNS part. Once the browser has that IP address, what does it need to do before it can send any HTTP request at all?"
+      },
+      {
+        "speaker": "student",
+        "text": "Then it opens a TCP connection to that IP and sends the GET request for /cart."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student identified TCP but skipped the TLS requirement despite the https:// URL, which is an overlooked constraint. I will ask what specifically changes between TCP and HTTP for an HTTPS URL, staying in Support.",
+        "state": "Support",
+        "response": "Since the URL starts with https://, what has to happen between the TCP handshake and the actual HTTP request?"
+      },
+      {
+        "speaker": "student",
+        "text": "Right, I missed that—since it's https://, it does a TLS handshake after TCP, then sends the GET /cart request with the Host header, and the server sends back the page."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has now described the full correct sequence, including DNS, TCP, TLS, and the HTTP exchange. I will ask them to state the general rule in their own words before checking transfer, which calls for Synthesis.",
+        "state": "Synthesis",
+        "response": "Can you state the general rule here in your own words — why can't the browser just skip straight to the HTTP request using the domain name?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because the internet only understands IP addresses, so DNS has to happen first."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student's explanation only mentioned DNS and IP addresses, leaving out the TCP and TLS connection requirements from the general rule. I will ask them to incorporate the connection and encryption steps into their principle, which is a reframed Synthesis turn to repair the gap.",
+        "state": "Synthesis",
+        "response": "That's true about DNS, but what about the connection itself? You mentioned TCP earlier — does the general rule need to include that, plus the encryption for HTTPS?"
+      },
+      {
+        "speaker": "student",
+        "text": "It needs the IP from DNS, then it has to set up a TCP connection and do TLS encryption before it can send any HTTP request at all."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student now articulates the complete principle covering DNS, TCP, and TLS before HTTP. I will pose a new case to verify they can apply the principle to a fresh situation, staying in Synthesis.",
+        "state": "Synthesis",
+        "response": "Let's try a quick case: Suppose DNS lookups for news.example.org are completely broken, but the web server is still online at IP 93.184.216.34. Can a user still reach the server by typing http://93.184.216.34 directly into their browser, and why?"
+      },
+      {
+        "speaker": "student",
+        "text": "Yes. Typing the IP directly bypasses DNS, so the browser can open a TCP connection and send the HTTP request straight to 93.184.216.34."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly handled the new case, showing solid understanding of bypassing DNS with a direct IP address. It is time to wrap up warmly without introducing new content, calling for Closing.",
+        "state": "Closing",
+        "response": "Nice work — you've got the full picture now. Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "cs_b06_01",
+    "domain": "computer_science",
+    "topic": "Networks - HTTP, DNS resolution, and client-server flow",
+    "tutor_persona": "high_socratic",
+    "student_persona": "struggling_learner",
+    "test_student": "clean_pass",
+    "problem": "A user types https://shop.example.com/cart into a web browser and presses Enter. A student claims the browser immediately sends an HTTP GET request to shop.example.com, and the web server replies with its own IP address along with the webpage. Identify what is wrong with this mental model and trace the actual sequence of steps required before the browser receives the HTTP response.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I thought the browser just sends an HTTP GET request straight to shop.example.com, and then the server replies with its own IP address plus the webpage. Is that how it works?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student believes a browser can send HTTP straight to a domain name and that the server sends back its own IP. I need to challenge the assumption that routers can forward packets using names, so I'll ask what routers actually require, calling for Diagnosis.",
+        "state": "Diagnosis",
+        "response": "Before we get to the server, what does a router on the internet actually need in order to forward a packet to the right machine?"
+      },
+      {
+        "speaker": "student",
+        "text": "I'm not sure... I thought routers could just read the domain name and send it where it needs to go?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student now recognizes routers need numerical addresses but has no idea how the browser gets one from a name. I'll offer a minimal hint about a lookup service to close this gap, calling for Support.",
+        "state": "Support",
+        "response": "Routers actually route using numerical addresses, not human-readable names. What does the browser need to know before it can put shop.example.com on a packet?"
+      },
+      {
+        "speaker": "student",
+        "text": "It needs the IP address? But I don't know how the browser finds that."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student knows DNS exists by name but is unclear on the browser's lookup steps or who the resolver is. I'll give a small hint about caches and recursive resolvers, then ask what the resolver returns, calling for Support.",
+        "state": "Support",
+        "response": "Yes, DNS. The browser usually checks its own cache and the operating system's cache first, and if it's not there, it asks a recursive DNS resolver. What does that resolver give back?"
+      },
+      {
+        "speaker": "student",
+        "text": "It gives back the IP address for shop.example.com."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly identifies that DNS returns the IP address for the domain. Now they need to understand what happens after the browser has that address, so I'll ask about the connection setup for HTTPS, calling for Support.",
+        "state": "Support",
+        "response": "With the IP address in hand, the browser can contact the server. Since this is https, what kind of connection does it need to set up before sending any HTTP data?"
+      },
+      {
+        "speaker": "student",
+        "text": "A secure connection? Like TLS over TCP? I know there's a handshake but not the details."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student names TLS over TCP but hasn't articulated that both handshakes must complete before the browser can send any HTTP data. I'll confirm the sequence briefly and ask what goes over that ready connection, calling for Support.",
+        "state": "Support",
+        "response": "Exactly. The browser does a TCP three-way handshake with that IP, then a TLS handshake to encrypt the channel before any HTTP data moves. What goes over that secure connection next?"
+      },
+      {
+        "speaker": "student",
+        "text": "The browser sends an HTTP GET for /cart, with a Host: shop.example.com header, and the server responds with the webpage."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has accurately traced the full sequence from DNS lookup through HTTP response. They are ready to generalize the underlying rule rather than just recount steps, so I'll ask them to state it in their own words, calling for Synthesis.",
+        "state": "Synthesis",
+        "response": "You've traced it well. In your own words, why couldn't the browser skip straight to the HTTP request using just the domain name?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because the internet needs an IP address to route packets, so DNS has to turn the name into an IP first, and then for HTTPS the browser has to set up TCP and TLS before it can send the GET request."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student stated the underlying rule correctly in their own words. To verify transferable mastery, I'll pose the provided new scenario with broken DNS and a direct IP address, calling for Synthesis.",
+        "state": "Synthesis",
+        "response": "That's exactly right. Here's a quick check: Suppose DNS lookups for news.example.org are completely broken, but the web server is still online at IP 93.184.216.34. Can a user still reach the server by typing http://93.184.216.34 directly into their browser, and why?"
+      },
+      {
+        "speaker": "student",
+        "text": "Yes. Since they typed the IP directly, the browser skips DNS entirely and can open a TCP connection and send the HTTP request straight to 93.184.216.34."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student answered the transfer example accurately on the first try, showing they understand that a direct IP bypasses DNS. The objectives are met, so I'll wrap up warmly, calling for Closing.",
+        "state": "Closing",
+        "response": "Nice work—you've got it. Want to try another one?"
+      }
+    ]
+  }
+]

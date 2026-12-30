@@ -1,0 +1,325 @@
+[
+  {
+    "question_id": "cs_b09_01",
+    "domain": "computer_science",
+    "topic": "OS - Race conditions, mutexes, and semaphores",
+    "tutor_persona": "high_socratic",
+    "student_persona": "shortcut_seeker",
+    "test_student": "clean_pass",
+    "problem": "Two threads, Thread A and Thread B, both execute the single line of code balance = balance + 10 on a shared variable balance initially set to 100, with no mutex or lock. A student argues that because balance = balance + 10 is a single line of code, it cannot be interrupted, so balance must always end up as 120. Explain why balance can actually end up as 110, and how a mutex prevents this.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "Look, balance = balance + 10 is just one line of code, so it has to run all at once. Can you just tell me why the question says it can end up as 110 and give me the final answer?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student assumes the single line of code executes atomically and asks for a direct answer. I should probe their assumption by asking what actually happens to that single line of code under the hood at the CPU level.",
+        "state": "Diagnosis",
+        "response": "I understand you'd like the short version, but let's look closer at what happens when the computer actually runs that single line. When the CPU executes `balance = balance + 10`, what are the individual hardware-level operations it has to perform to update that variable?"
+      },
+      {
+        "speaker": "student",
+        "text": "I guess it just grabs the variable and adds 10 to it. I don't really know assembly or CPU stuff."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student knows there is a grab-and-add action but is vague on the exact breakdown, missing the crucial distinction between memory and registers. I will guide them to break down that high-level statement into three explicit CPU-level steps.",
+        "state": "Support",
+        "response": "You're on the right track with grabbing it. Think of it in three separate steps: first, the CPU has to read `balance` from memory into a temporary storage place. What do you think it does next before writing it back?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, it adds 10 to that storage place, and then writes the new number back to balance."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student successfully identified the three underlying CPU-level steps when prompted. Now I need to see if they can trace how two threads interleaving these steps cause a conflict.",
+        "state": "Diagnosis",
+        "response": "Spot on. Now, imagine Thread A and Thread B both start running those three steps at the same time on our variable starting at 100, without any locks. If Thread A loads the value into its register, what happens if the OS pauses ThreadA right before it adds 10 or stores it back?"
+      },
+      {
+        "speaker": "student",
+        "text": "Wait, if Thread A gets paused, then Thread B must run and do its own thing, right? So Thread B would load 100, add 10, and store 110."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly traced Thread B's execution up to storing 110 while Thread A is paused. I need them to complete the trace by looking at what happens when Thread A wakes back up.",
+        "state": "Support",
+        "response": "Exactly. Thread B finishes and stores 110. Now, what does Thread A hold in its own register when the OS wakes it back up to finish its work?"
+      },
+      {
+        "speaker": "student",
+        "text": "Does Thread A still have the old value of 100 in its register since it loaded it before getting paused?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly deduced that Thread A holds the stale value in its register. I will ask them to trace what Thread A does with that stale value when it resumes.",
+        "state": "Support",
+        "response": "Spot on. So when Thread A resumes, it uses that stale value of 100, adds 10 to it, and stores it back. What does that end up writing to `balance`?"
+      },
+      {
+        "speaker": "student",
+        "text": "It writes 110, which wipes out Thread B's update of 110! That's why one update gets lost."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has successfully traced the race condition and explained the lost update. Now I need them to explain how a mutex prevents this behavior to complete the original problem steps.",
+        "state": "Diagnosis",
+        "response": "You've got the exact mechanics of the race condition. How does wrapping those steps in a mutex prevent this kind of interleaving?"
+      },
+      {
+        "speaker": "student",
+        "text": "A mutex makes it so only one thread can be inside that locked section at a time. So Thread A would finish all three steps completely before Thread B is even allowed to start reading."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has correctly explained both the race condition and the role of a mutex. They have reached the final answer with sound reasoning, so I will now transition to Synthesis to have them articulate the core principle and test transfer mastery.",
+        "state": "Synthesis",
+        "response": "Precisely. To pull this all together, why can't we rely on single lines of high-level code being safe when multiple threads run concurrently?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because high-level lines break down into multiple CPU instructions like load, add, and store, and the OS can switch threads right in the middle of them if we don't use mutual exclusion."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student articulated the core principle clearly and accurately. Now I will pose the transfer example to verify their mastery before closing.",
+        "state": "Synthesis",
+        "response": "Spot on. Let's see if you can apply that same logic to a new scenario: A shared variable `stock` starts at 5. Thread 1 runs `stock = stock - 2` and Thread 2 runs `stock = stock - 1` concurrently without a mutex. What are all the possible final values of `stock`?"
+      },
+      {
+        "speaker": "student",
+        "text": "The possible final values would be 2, 3, or 4. You get 2 if they run sequentially without overlap. You get 3 if both read 5 initially and Thread 1 writes last (5 minus 2 is 3). And you get 4 if both read 5 and Thread 2 writes last (5 minus 1 is 4)."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student demonstrated solid understanding on the closing check and correctly solved the transfer problem. It is time to wrap up warmly.",
+        "state": "Closing",
+        "response": "Spot on! You nailed every part of that analysis. Great job working through how CPU-level scheduling affects shared state."
+      }
+    ]
+  },
+  {
+    "question_id": "math_b03_01",
+    "domain": "mathematics",
+    "topic": "CBSE 9-12 - Applications of derivatives (maxima, minima, rates)",
+    "tutor_persona": "high_socratic",
+    "student_persona": "shortcut_seeker",
+    "test_student": "one_repair",
+    "problem": "A rectangular field is to be fenced on three sides with a total of 240 m of fencing; the fourth side is along a straight river and needs no fence. Let the side parallel to the river be of length x metres. Express the area A as a function of x, find the critical points by differentiation, and determine the dimensions that maximize the enclosed area. Justify why the critical point is a maximum.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "Honestly, can you just give me the formula or the worked steps for this optimization problem? There's a lot going on with the river and the fencing."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student is asking for a direct shortcut without engaging with the setup. My pedagogical move is to redirect their request into a small, manageable first step by asking them to picture the shape of the enclosure.",
+        "state": "Diagnosis",
+        "response": "I get wanting a shortcut, but let's break it down together so it makes sense. To start, how many sides of the rectangle actually need fencing if one side is along the river?"
+      },
+      {
+        "speaker": "student",
+        "text": "Um, all four sides? So perimeter is 2x + 2y = 240, right?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student fell into the common trap of assuming all four sides need fencing instead of three. My pedagogical move is to probe that assumption with a targeted question about the river side.",
+        "state": "Support",
+        "response": "Careful—remember the problem mentions that the fourth side is along a straight river and needs no fence. If the side parallel to the river is x, how many remaining sides need fencing, and what total length do they share?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh right! The river side doesn't count. So the other three sides use 240 m total, meaning the two perpendicular sides share 240 minus x."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly identified the fencing constraint for the remaining sides. My pedagogical move is to validate this progress and prompt them to express the length of just one of those perpendicular sides.",
+        "state": "Diagnosis",
+        "response": "Spot on. If those two perpendicular sides together use 240 minus x metres of fencing, what does that make the length of just one of them?"
+      },
+      {
+        "speaker": "student",
+        "text": "That would be (240 - x) divided by 2."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student successfully found the expression for the perpendicular side depth. My pedagogical move is to prompt them to construct the area function using length times width.",
+        "state": "Diagnosis",
+        "response": "Exactly. Now, how would you set up the area function A in terms of x using that depth and the side parallel to the river?"
+      },
+      {
+        "speaker": "student",
+        "text": "Area is length times width, so A(x) = x times (240 - x) / 2. Which simplifies to 120x - x squared over 2."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly derived the area function. My pedagogical move is to prompt the next logical step by asking how to find the critical points of this function.",
+        "state": "Diagnosis",
+        "response": "That algebraic simplification is spot on. What do we need to do with that area function next to find our critical points?"
+      },
+      {
+        "speaker": "student",
+        "text": "We need to take the derivative with respect to x and set it to zero. Let's see... A prime of x is 120 minus x. Setting that to zero gives x = 120."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly differentiated and found the critical value. My pedagogical move is to guide them to verify whether this critical point actually yields a maximum rather than a minimum.",
+        "state": "Support",
+        "response": "You've got the critical value. How can we be certain that x = 120 gives a maximum area rather than a minimum?"
+      },
+      {
+        "speaker": "student",
+        "text": "We can check the second derivative. A double prime of x is -1, which is negative, so it's a maximum!"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly used the second derivative test to confirm the maximum. My pedagogical move is to ask them to calculate the final dimensions and maximum area to wrap up the problem solver.",
+        "state": "Support",
+        "response": "Perfect. Given x equals 120, what are the dimensions of the field and the resulting maximum area?"
+      },
+      {
+        "speaker": "student",
+        "text": "The parallel side is 120 m, the depth is (240 - 120)/2 = 60 m, and the max area is 120 times 60, which is 7200 square metres."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has successfully solved the original problem with sound reasoning. My pedagogical move is to transition to Synthesis by asking them to articulate the core principle in their own words.",
+        "state": "Synthesis",
+        "response": "Well reasoned! Before we move on, can you summarize in your own words the general strategy we used to maximize the area subject to the fencing constraint?"
+      },
+      {
+        "speaker": "student",
+        "text": "We just wrote the area formula, took its derivative, and set it to zero."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student's explanation of the core principle missed the important second-derivative check for confirming the maximum. My pedagogical move is to point out what was missing and ask a clarifying question to prompt the complete rule.",
+        "state": "Support",
+        "response": "That covers finding the critical point, but what vital step did we take right after to make sure it was actually a maximum and not a minimum?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh right, we used the second derivative test to confirm it's a maximum since it was negative."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student successfully repaired the gap in explaining the core principle. My pedagogical move is to transition back to Synthesis to verify mastery using the transfer example.",
+        "state": "Synthesis",
+        "response": "Spot on. Now, let's see how you apply that exact same approach to a fresh case: what are the maximizing dimensions if you have only 180 m of fencing available for the three sides?"
+      },
+      {
+        "speaker": "student",
+        "text": "Following the same steps, the parallel side is 90 m, and the depth is (180 - 90)/2 = 45 m."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student demonstrated solid understanding on the closing check and correctly solved the transfer example. My pedagogical move is to wrap up warmly with Closing.",
+        "state": "Closing",
+        "response": "Nice, you've got it completely down! Ready to try another one whenever you are."
+      }
+    ]
+  },
+  {
+    "question_id": "math_b06_01",
+    "domain": "mathematics",
+    "topic": "CBSE 9-12 - Quadratic equations and nature of roots",
+    "tutor_persona": "high_socratic",
+    "student_persona": "shortcut_seeker",
+    "test_student": "one_repair",
+    "problem": "Find all real values of k for which the quadratic equation kx^2 - 6x + 3 = 0 has two distinct real roots. A student solves b^2 - 4ac > 0 and concludes k < 3. Is the student's answer completely correct, or did they miss a subtle constraint?",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "Can you just give me the formula and the final answer for this quadratic equation problem? I don't really want to do all the algebra."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student wants a shortcut and is reluctant to engage with the math. I need to pivot them toward active thinking by asking an open-ended question about how they would normally start tackling a problem about distinct roots, using Diagnosis.",
+        "state": "Diagnosis",
+        "response": "I can't just give you the answer, but we can break it down quickly together. How do we usually determine if any quadratic equation has two distinct real roots?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh right, you use the discriminant. So for kx^2 - 6x + 3 = 0, a is k, b is -6, and c is 3."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly identified the coefficients and remembered the discriminant concept. I should validate this correct step and prompt them to apply the discriminant condition next, keeping them on track using Diagnosis.",
+        "state": "Diagnosis",
+        "response": "Spot on identifying those coefficients. What inequality do we set up with them to ensure there are two distinct real roots?"
+      },
+      {
+        "speaker": "student",
+        "text": "We need the discriminant to be greater than zero, so (-6)^2 - 4(k)(3) > 0. That gives 36 - 12k > 0, which means 12k < 36, or k < 3."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly executed the discriminant inequality to arrive at k < 3, which is the standard mechanical result. Now I need to guide them to test the boundary condition where the parameter affects the quadratic term, using Support.",
+        "state": "Support",
+        "response": "That math is completely solid. But let's check what happens to the original equation if we pick a value right at or near our boundary, say, if k equals 0."
+      },
+      {
+        "speaker": "student",
+        "text": "If k is 0, the equation becomes 0x^2 - 6x + 3 = 0, which is just -6x + 3 = 0."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student substituted k = 0 correctly and recognized the resulting equation. I need them to analyze whether this resulting equation satisfies the original problem's condition of having two distinct roots, using Support.",
+        "state": "Support",
+        "response": "Exactly. And how many roots does that linear equation -6x + 3 = 0 have?"
+      },
+      {
+        "speaker": "student",
+        "text": "It only has one root, x = 1/2... wait, so if k can't be 0 because it stops being quadratic, then my first answer wasn't totally complete."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student had an aha moment and realized k cannot be 0. I should prompt them to synthesize the complete final answer incorporating both constraints, using Synthesis.",
+        "state": "Synthesis",
+        "response": "Precisely. Putting both pieces together, what is the complete, final set of real values for k?"
+      },
+      {
+        "speaker": "student",
+        "text": "So k must be strictly less than 3, and k cannot equal 0."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly stated the full solution and grasped the underlying principle that the leading coefficient must remain non-zero. Now I will test their understanding by asking them to articulate the general rule in their own words, using Synthesis.",
+        "state": "Synthesis",
+        "response": "Spot on. In your own words, what two conditions must always be checked when finding parameters for quadratic roots where the parameter appears in the x^2 coefficient?"
+      },
+      {
+        "speaker": "student",
+        "text": "You just need to make sure the discriminant is positive and that k is less than 3."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student's explanation of the general rule missed the crucial leading coefficient non-zero condition and repeated the specific inequality from this problem. I need to gently correct this specific oversight by pointing out what was missed about the quadratic term, using Support.",
+        "state": "Support",
+        "response": "You've got the discriminant part right, but remember what happened when k was 0—what condition do we always need to enforce on the x^2 coefficient itself so the equation stays quadratic?"
+      },
+      {
+        "speaker": "student",
+        "text": "Ah, right! The leading coefficient a can't be zero either, because otherwise it's not even a quadratic equation."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student successfully repaired their understanding of the core principle. Now I will verify their mastery by posing the transfer example, using Synthesis.",
+        "state": "Synthesis",
+        "response": "Exactly. Let's see you apply that complete idea to a fresh case: For what real value(s) of k does the quadratic equation (k - 2)x^2 + 4x + 2 = 0 have two equal real roots?"
+      },
+      {
+        "speaker": "student",
+        "text": "For two equal roots, the discriminant must be zero, so 4^2 - 4(k - 2)(2) = 0. That gives 16 - 8(k - 2) = 0, which expands to 16 - 8k + 16 = 0, so 32 = 8k, meaning k = 4. And since k - 2 = 2, which isn't zero, it stays quadratic!"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly solved the transfer problem, set the discriminant to zero, solved for k, and verified the leading coefficient constraint. I am fully satisfied and will now wrap up warmly, using Closing.",
+        "state": "Closing",
+        "response": "Fantastic job working through that and catching the hidden constraint. You've totally mastered how to handle parameters in quadratic equations—ready to tackle another one whenever you are!"
+      }
+    ]
+  }
+]

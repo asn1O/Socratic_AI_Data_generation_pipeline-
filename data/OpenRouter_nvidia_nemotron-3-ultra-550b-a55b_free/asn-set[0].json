@@ -1,0 +1,659 @@
+[
+  {
+    "question_id": "cs_b06_01",
+    "domain": "computer_science",
+    "topic": "Networks - HTTP, DNS resolution, and client-server flow",
+    "tutor_persona": "high_socratic",
+    "student_persona": "shortcut_seeker",
+    "test_student": "clean_pass",
+    "problem": "A user types https://shop.example.com/cart into a web browser and presses Enter. A student claims the browser immediately sends an HTTP GET request to shop.example.com, and the web server replies with its own IP address along with the webpage. Identify what is wrong with this mental model and trace the actual sequence of steps required before the browser receives the HTTP response.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "Look, just tell me what's wrong with that mental model and the correct sequence. I don't need a whole lecture."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student is asking for a direct answer and shows impatience, indicating they likely hold the misconception that the browser can send an HTTP request directly to a domain name. I need to diagnose their current understanding before providing any guidance.",
+        "state": "Diagnosis",
+        "response": "Before I give any steps, can you walk me through what you think happens from the moment you press Enter?"
+      },
+      {
+        "speaker": "student",
+        "text": "The browser sends an HTTP GET request to shop.example.com, and the server replies with its IP address and the webpage. That's what the problem statement said, right?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student repeated the flawed model, revealing the misconception that domain names are directly routable and that the server returns its own IP. I should probe why they think routing works with a domain name.",
+        "state": "Diagnosis",
+        "response": "How do you think the internet routes that request to shop.example.com without knowing an IP address?"
+      },
+      {
+        "speaker": "student",
+        "text": "Well, the server knows its own name, so it can just respond. Isn't that how it works?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student thinks the server resolves its own name, missing that routers require IP addresses. A minimal hint about IP-based routing is appropriate to guide them toward DNS.",
+        "state": "Support",
+        "response": "Routers only understand IP addresses, not human-readable names. So what must the browser do before it can send any packet to the server?"
+      },
+      {
+        "speaker": "student",
+        "text": "Okay, fine. It does a DNS lookup to get the IP. Can we just move on to the full answer now?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student identified DNS but wants to skip the details. I need to ensure they understand the resolution steps (cache, recursive resolver) before moving on.",
+        "state": "Support",
+        "response": "What exactly does the browser do during that DNS lookup? Does it go straight to the authoritative server?"
+      },
+      {
+        "speaker": "student",
+        "text": "It checks its cache, then the OS cache, then asks a recursive DNS resolver which eventually gets the IP from the authoritative server. Happy?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly described DNS resolution. The next key step is connection setup (TCP and TLS). I'll ask what happens after obtaining the IP.",
+        "state": "Support",
+        "response": "Good. Once the browser has the IP address, what happens before it can send the HTTP request?"
+      },
+      {
+        "speaker": "student",
+        "text": "It opens a TCP connection with a three-way handshake, and because it's HTTPS, it does a TLS handshake to encrypt the channel. Then it sends the GET request."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly described TCP and TLS handshakes. Now I need to confirm the HTTP request details (Host header) and the response.",
+        "state": "Support",
+        "response": "Exactly. And what does the browser include in that HTTP GET request, and what does it get back?"
+      },
+      {
+        "speaker": "student",
+        "text": "It sends GET /cart with a Host: shop.example.com header, and the server replies with the HTTP response containing the webpage. That's the full sequence."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has reached the verified final answer with sound reasoning across all key steps. Now I should ask them to articulate the general principle in their own words.",
+        "state": "Synthesis",
+        "response": "You've traced the whole process. In your own words, what's the fundamental reason the browser can't just send an HTTP request to a domain name?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because network routing works on IP addresses, not domain names. The client must first resolve the domain to an IP via DNS, then establish a TCP connection and TLS for HTTPS before any HTTP request can be sent."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student articulated the core principle correctly. The next step is to verify mastery with the transfer example.",
+        "state": "Synthesis",
+        "response": "Suppose DNS lookups for news.example.org are completely broken, but the web server is still online at IP 93.184.216.34. Can a user still reach the server by typing http://93.184.216.34 directly into their browser, and why?"
+      },
+      {
+        "speaker": "student",
+        "text": "Yes, because supplying the IP address directly bypasses DNS resolution, allowing the browser to open a TCP connection and send the HTTP request straight to the server."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student solved the transfer example cleanly on the first try, demonstrating solid understanding. It's time to wrap up the session.",
+        "state": "Closing",
+        "response": "Nice work! You've got a solid grasp of the full client‑server flow. Ready to tackle another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "cs_b09_01",
+    "domain": "computer_science",
+    "topic": "OS - Race conditions, mutexes, and semaphores",
+    "tutor_persona": "high_socratic",
+    "student_persona": "careless_executor",
+    "test_student": "one_repair",
+    "problem": "Two threads, Thread A and Thread B, both execute the single line of code balance = balance + 10 on a shared variable balance initially set to 100, with no mutex or lock. A student argues that because balance = balance + 10 is a single line of code, it cannot be interrupted, so balance must always end up as 120. Explain why balance can actually end up as 110, and how a mutex prevents this.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I think balance will always be 120 because balance = balance + 10 is a single line of code, so it can't be interrupted. The OS can't pause in the middle of one line, right?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student believes a high-level line is atomic and cannot be interleaved. I need to probe their understanding of what the CPU actually does when executing that statement.",
+        "state": "Diagnosis",
+        "response": "What do you think the CPU actually does when it executes that line? Can you break it down into the steps the processor would take?"
+      },
+      {
+        "speaker": "student",
+        "text": "It probably loads balance into a register, adds 10, and writes it back. But since it's one line, the compiler likely makes it a single atomic instruction."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student knows the three steps but assumes they're fused into one uninterruptible instruction. I'll challenge that by asking about typical machine code generation.",
+        "state": "Diagnosis",
+        "response": "How many machine instructions do you think a line like balance = balance + 10 usually compiles into on a typical processor?"
+      },
+      {
+        "speaker": "student",
+        "text": "Probably three: load, add, store. But they're executed back-to-back so no context switch can happen between them."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student thinks the three instructions run atomically because they're adjacent. I'll clarify that the OS can preempt between any two instructions.",
+        "state": "Support",
+        "response": "The OS scheduler can preempt a thread between any two machine instructions. So even if they're back-to-back, a context switch could happen after the load, after the add, or after the store."
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, right. So the thread could be paused after loading 100 but before storing the result."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student now sees interruption is possible. Next, I'll ask them to trace a concrete interleaving that yields 110.",
+        "state": "Diagnosis",
+        "response": "Exactly. Let's trace a concrete schedule: Thread A loads 100, then gets preempted. What happens next if Thread B runs to completion before Thread A resumes?"
+      },
+      {
+        "speaker": "student",
+        "text": "Thread A loads 100, gets preempted. Thread B loads 100, adds 10, stores 110. Then Thread A resumes, sees balance is now 110, adds 10 to that, and stores 120. So final would be 120."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student incorrectly assumes Thread A's register updates automatically after Thread B's store. I'll ask what value Thread A's register holds when it resumes.",
+        "state": "Support",
+        "response": "When Thread A resumes, what value is in its register? Did it reload balance from memory?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, Thread A's register still has 100. So it adds 10 to 100 and stores 110, overwriting Thread B's 110. Final balance is 110."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly traced the race condition. Now I'll move to how a mutex prevents this.",
+        "state": "Diagnosis",
+        "response": "Right. Now, how would using a mutex around that line prevent the lost update?"
+      },
+      {
+        "speaker": "student",
+        "text": "A mutex ensures only one thread can be in the critical section at a time. So Thread A would lock, do load, add, store, unlock. Then Thread B locks, does its load, add, store, unlock. So Thread B would load 110 and store 120. Final 120."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has solved the problem and explained the fix. Now I'll ask them to state the general principle in their own words.",
+        "state": "Synthesis",
+        "response": "Great. Can you summarize the general principle about why a high-level statement like balance = balance + 10 isn't safe without synchronization?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because the CPU can switch threads in the middle of a read-modify-write operation, causing race conditions where updates get lost."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student articulated the core principle well. Now I'll test transfer with a new example about a stock variable.",
+        "state": "Synthesis",
+        "response": "Nice. Let's test that on a new case: A shared variable stock starts at 5. Thread 1 runs stock = stock - 2 and Thread 2 runs stock = stock - 1 concurrently without a mutex. What are all the possible final values of stock?"
+      },
+      {
+        "speaker": "student",
+        "text": "Both threads read 5, then Thread 1 writes 3, Thread 2 writes 4, so final could be 3 or 4."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student missed the scenario where one thread completes entirely before the other starts. I'll prompt them to consider that possibility.",
+        "state": "Support",
+        "response": "What if Thread 1 runs all its steps and finishes before Thread 2 even starts? What would stock be then?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, then Thread 1 would read 5, subtract 2, store 3. Then Thread 2 reads 3, subtract 1, store 2. So final 2. So possible values are 2, 3, and 4."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student corrected the mistake and now has all possible values. Understanding is solid, time to wrap up.",
+        "state": "Closing",
+        "response": "Exactly. You've got it! Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "phy_b08_01",
+    "domain": "physics",
+    "topic": "CBSE 9-12 - Ray optics (mirrors, lenses, total internal reflection)",
+    "tutor_persona": "high_socratic",
+    "student_persona": "careless_executor",
+    "test_student": "clean_pass",
+    "problem": "A student claims that a concave mirror and a convex lens always form real images, and that a ray of light travelling through glass will always refract out when it reaches an air boundary. Examine these claims using the following independent situations. First, an object is placed 10 cm in front of a concave mirror with focal length 15 cm. Second, the same object is placed 10 cm in front of a convex lens with focal length 15 cm. Use the Cartesian sign convention to determine the image position and nature in each case. Finally, a ray travelling inside glass of refractive index 1.5 strikes a glass-air boundary at 45° to the normal. Determine whether it refracts out or undergoes total internal reflection, and explain why.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I think concave mirrors and convex lenses always make real images because they're converging. And light in glass always bends out into air, right?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student voiced a common misconception that converging devices always produce real images and that light always refracts out of glass. I need to probe their understanding of the mirror case first to see how they apply the mirror formula.",
+        "state": "Diagnosis",
+        "response": "Let's test that idea with the concave mirror. If an object is placed 10 cm in front of a concave mirror with focal length 15 cm, where do you think the image forms and what type is it?"
+      },
+      {
+        "speaker": "student",
+        "text": "Since it's a concave mirror, it should form a real image. Using mirror formula 1/f = 1/v + 1/u, with u = 10 cm, f = 15 cm, I get 1/v = 1/15 - 1/10 = -1/30, so v = -30 cm. That means real image 30 cm in front? Wait, negative v means real? I'm not sure about signs."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student attempted the mirror formula but used positive distances for both object and focal length, and is confused about the sign convention. I'll guide them to apply the Cartesian sign convention correctly.",
+        "state": "Support",
+        "response": "Remember the Cartesian sign convention: distances measured against the incident light direction are negative. For a concave mirror, the focal length is negative, and the object distance is negative since the object is in front of the mirror. What would u and f be with that convention?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh right, u = -10 cm, f = -15 cm. Then 1/v = 1/f - 1/u = 1/(-15) - 1/(-10) = -1/15 + 1/10 = 1/30. So v = +30 cm. Positive v means virtual image behind the mirror. So it's virtual, erect, magnified."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly applied the sign convention and found a virtual image for the concave mirror. Now I'll check their understanding of the convex lens case.",
+        "state": "Diagnosis",
+        "response": "Good. Now for the convex lens: same object distance 10 cm, focal length 15 cm. What do you expect for the image?"
+      },
+      {
+        "speaker": "student",
+        "text": "Convex lens is converging, so it should form a real image. Using lens formula 1/f = 1/v - 1/u. With u = 10 cm, f = 15 cm, 1/v = 1/15 + 1/10 = 1/6, v = 6 cm positive, real image on opposite side."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student again used positive object distance and focal length, and misapplied the lens formula sign. I'll guide them to use the correct Cartesian signs for a convex lens.",
+        "state": "Support",
+        "response": "Check the sign convention for lenses: object distance is negative (since the object is on the side from which light comes), and focal length of a convex lens is positive. Also the lens formula is 1/f = 1/v - 1/u. What do u and f become?"
+      },
+      {
+        "speaker": "student",
+        "text": "Right, u = -10 cm, f = +15 cm. Then 1/v = 1/f + 1/u = 1/15 + 1/(-10) = 1/15 - 1/10 = -1/30. So v = -30 cm. Negative v means virtual image on same side as object. So virtual, erect, magnified 3 times."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly solved the lens part, finding a virtual image. Now I'll move to the total internal reflection claim.",
+        "state": "Diagnosis",
+        "response": "Now the third claim: a ray inside glass (n=1.5) hits a glass-air boundary at 45°. What happens?"
+      },
+      {
+        "speaker": "student",
+        "text": "Light goes from denser to rarer, so it might totally internally reflect. Critical angle sin C = 1/n = 1/1.5 = 2/3, so C ≈ 41.8°. Since 45° > 41.8°, total internal reflection occurs."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has correctly worked through all three parts and reached the final answer. Now I'll ask them to articulate the general principle behind these results.",
+        "state": "Synthesis",
+        "response": "You've got all three parts right. Can you summarize in your own words what determines whether a concave mirror or convex lens forms a real or virtual image, and when total internal reflection occurs?"
+      },
+      {
+        "speaker": "student",
+        "text": "The nature of the image depends on where the object is relative to the focal point, not just on the device being converging. If the object is inside the focal length, both concave mirrors and convex lenses give virtual, erect, magnified images. Total internal reflection happens only when light goes from denser to rarer medium and the angle of incidence exceeds the critical angle."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student articulated the core principle well. Now I'll verify mastery with a transfer example.",
+        "state": "Synthesis",
+        "response": "Exactly. Let's test that: a ray travelling inside glass of refractive index 1.5 strikes a glass-air boundary at 35° to the normal. Will it undergo total internal reflection or refract into the air?"
+      },
+      {
+        "speaker": "student",
+        "text": "Critical angle is still about 41.8°. Since 35° is less than the critical angle, the ray will refract into the air."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly applied the principle to the new case, showing solid understanding. Time to wrap up.",
+        "state": "Closing",
+        "response": "Nice work! You've nailed the concepts. Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "phy_b07_01",
+    "domain": "physics",
+    "topic": "CBSE 9-12 - Rotational motion, torque, and moment of inertia",
+    "tutor_persona": "low_socratic",
+    "student_persona": "shortcut_seeker",
+    "test_student": "clean_pass",
+    "problem": "A solid cylinder of mass 4 kg and radius 0.2 m rolls without slipping down a rough incline of angle 30°. Taking g = 10 m/s² and moment of inertia of a solid cylinder about its axis as (1/2)MR², find the linear acceleration of the centre of mass and the magnitude of the frictional force acting on the cylinder. Explain why friction is necessary even though the cylinder is rolling.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "Can you just give me the answer? I need the acceleration and friction force for this cylinder rolling down the incline."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student wants the final answer directly without showing any work, indicating they might be unfamiliar with the steps or just impatient. I'll check if they've seen the rolling without slipping condition before to gauge where to start.",
+        "state": "Diagnosis",
+        "response": "Sure, but let's see where you're at first. Have you worked with the condition for rolling without slipping, a = Rα, before?"
+      },
+      {
+        "speaker": "student",
+        "text": "I've seen it, but I just want the formula and numbers. Can't you just tell me?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student acknowledges the condition but pushes for a shortcut; I'll directly explain the first step — writing the translational equation of motion — and show how friction enters.",
+        "state": "Support",
+        "response": "Alright, let's start with the translational motion. The forces along the incline are mg sinθ down the plane and friction f up the plane, so mg sinθ - f = ma. Does that make sense?"
+      },
+      {
+        "speaker": "student",
+        "text": "Okay, so a = g sinθ - f/m. But if there's no friction, a = g sinθ = 5 m/s², right? Why do we need friction?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student tries to skip friction and assumes sliding acceleration, showing the common misconception that friction isn't needed for rolling. I'll now introduce the rotational equation and explain how friction provides the torque for angular acceleration.",
+        "state": "Support",
+        "response": "Friction is exactly what makes it roll without slipping. The torque from friction is fR, and that equals Iα. For a solid cylinder, I = ½MR², and α = a/R, so fR = ½MR² * (a/R) which simplifies to f = ½ma. Let's write that down."
+      },
+      {
+        "speaker": "student",
+        "text": "So f = ½ma. Then plug into the first equation: mg sinθ - ½ma = ma. That gives mg sinθ = 1.5ma, so a = (2/3)g sinθ. With g=10, sin30=0.5, a = (2/3)*10*0.5 = 10/3 ≈ 3.33 m/s². Is that right?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly substituted and solved for acceleration, showing they followed the steps. I'll confirm the acceleration and then compute the friction force using f = ½ma.",
+        "state": "Support",
+        "response": "Yes, a = 10/3 m/s². Now find the friction force: f = ½ * 4 kg * (10/3) = 20/3 N ≈ 6.67 N. Why is friction necessary even though it opposes translation?"
+      },
+      {
+        "speaker": "student",
+        "text": "Because without friction there's no torque to spin the cylinder, so it would just slide. Friction provides the angular acceleration needed for rolling."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has correctly solved the problem and explained the role of friction, demonstrating understanding of the core principle linking linear and angular acceleration. I'll now summarize the general principle and then pose the transfer example.",
+        "state": "Synthesis",
+        "response": "Exactly. For pure rolling, a = Rα; the net force gives linear acceleration while the frictional torque provides the required angular acceleration, so friction both accelerates rotation and reduces net linear force. Now, what if we replace the solid cylinder with a hollow thin cylindrical shell (I = MR²) of same mass and radius on the same incline? What are the new acceleration and friction force?"
+      },
+      {
+        "speaker": "student",
+        "text": "For hollow cylinder, I = MR². Torque: fR = MR² * (a/R) => f = ma. Translational: mg sinθ - f = ma => mg sinθ - ma = ma => mg sinθ = 2ma => a = (1/2)g sinθ = 0.5*10*0.5 = 2.5 m/s². Then f = ma = 4*2.5 = 10 N."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student solved the transfer example correctly on the first try, showing solid mastery. Time to wrap up warmly.",
+        "state": "Closing",
+        "response": "Perfect! You've got it. Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "mat_b06_01",
+    "domain": "mental_ability",
+    "topic": "Logical Deduction - Blood relations",
+    "tutor_persona": "high_socratic",
+    "student_persona": "quick_learner",
+    "test_student": "one_repair",
+    "problem": "Pointing to a photograph of a boy, Priya says, 'He is the son of the only daughter of my father's mother.' A student concludes that Priya must be the boy's mother. Is the student right? Trace the family tree step by step to determine how Priya is actually related to the boy.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I think Priya is the boy's mother because she says he's the son of the only daughter of my father's mother, and that only daughter must be her."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student assumes the phrase 'only daughter' refers to Priya herself, missing the generation gap between Priya and her grandmother. I need to probe their understanding of the innermost relation first.",
+        "state": "Diagnosis",
+        "response": "Who is 'my father's mother' in relation to Priya?"
+      },
+      {
+        "speaker": "student",
+        "text": "That would be Priya's paternal grandmother."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly identified the grandmother. Now I should guide them to the next phrase: 'the only daughter of my father's mother'.",
+        "state": "Support",
+        "response": "Good. Now, who is the only daughter of Priya's paternal grandmother?"
+      },
+      {
+        "speaker": "student",
+        "text": "I think it's Priya, because she's the only daughter."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student conflates generations, thinking Priya is the grandmother's daughter. I need to highlight that Priya's father is the grandmother's son, so the grandmother's daughter would be the father's sister.",
+        "state": "Support",
+        "response": "Remember, Priya's father is the son of that grandmother. So the grandmother's daughter would be Priya's father's sister, not Priya."
+      },
+      {
+        "speaker": "student",
+        "text": "Oh right, so it's Priya's aunt."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student now has the correct aunt. The final link is 'the son of' that aunt, so I'll ask them to state the resulting relationship.",
+        "state": "Support",
+        "response": "Exactly. So the boy is the son of Priya's aunt. How is he related to Priya?"
+      },
+      {
+        "speaker": "student",
+        "text": "He would be Priya's cousin."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student reached the correct conclusion. Now I'll ask them to articulate the general approach for these puzzles.",
+        "state": "Synthesis",
+        "response": "Great. Can you explain in your own words the general approach for solving these blood-relation puzzles?"
+      },
+      {
+        "speaker": "student",
+        "text": "You just go step by step from the speaker outward."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student's explanation is vague and misses the importance of tracking generations and gender constraints. I'll prompt them to include those specifics.",
+        "state": "Support",
+        "response": "That's a start. What about tracking each generation jump and gender constraints as you move outward?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, you need to resolve nested phrases from the inside out, starting from the speaker, and keep track of each generation and gender."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student now articulated the core principle correctly. I'll pose the transfer example to verify mastery.",
+        "state": "Synthesis",
+        "response": "Perfect. Let's test it: Pointing to a girl, Rohan (a boy) says, 'She is the daughter of the only son of my father's father.' How is the girl related to Rohan?"
+      },
+      {
+        "speaker": "student",
+        "text": "Rohan's father's father is his paternal grandfather. The only son of that grandfather is Rohan's father. The daughter of Rohan's father is Rohan's sister. So she's his sister."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student solved the transfer example correctly, showing solid understanding of the principle. Time to wrap up.",
+        "state": "Closing",
+        "response": "Nice work! You've got it. Ready for another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "mat_b06_01",
+    "domain": "mental_ability",
+    "topic": "Logical Deduction - Blood relations",
+    "tutor_persona": "high_socratic",
+    "student_persona": "careless_executor",
+    "test_student": "clean_pass",
+    "problem": "Pointing to a photograph of a boy, Priya says, 'He is the son of the only daughter of my father's mother.' A student concludes that Priya must be the boy's mother. Is the student right? Trace the family tree step by step to determine how Priya is actually related to the boy.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I think Priya is the boy's mother because the phrase 'only daughter of my father's mother' sounds like it's referring to Priya herself."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student assumes the only daughter is Priya, missing the generation shift. I'll ask them to identify who 'my father's mother' is first.",
+        "state": "Diagnosis",
+        "response": "Let's start from the inside: who is 'my father's mother' in relation to Priya?"
+      },
+      {
+        "speaker": "student",
+        "text": "That would be Priya's paternal grandmother."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly identified the grandmother. Now I need to see how they interpret 'only daughter of my father's mother'.",
+        "state": "Diagnosis",
+        "response": "Good. Now, who is 'the only daughter of my father's mother'?"
+      },
+      {
+        "speaker": "student",
+        "text": "Since it's the only daughter of Priya's grandmother, that must be Priya herself."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student conflates the only daughter with Priya, overlooking that the grandmother's daughter is Priya's aunt. I'll prompt them to consider the father's siblings.",
+        "state": "Support",
+        "response": "Think about Priya's father: he is the son of that grandmother. If the grandmother has an only daughter, who would that be relative to Priya's father?"
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, the only daughter would be Priya's father's sister, so that's Priya's aunt. Then the boy is the son of Priya's aunt, making him Priya's cousin. So the student is wrong; Priya is the boy's cousin."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has correctly traced the relationships and reached the right conclusion. Now I'll ask them to state the general approach for such puzzles.",
+        "state": "Synthesis",
+        "response": "Exactly. Can you summarize the general rule for solving these blood‑relation puzzles?"
+      },
+      {
+        "speaker": "student",
+        "text": "You start from the speaker and work outward, keeping track of each generation jump and gender, so you don't lose a generation."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student articulated the core principle well. I'll now give them a fresh example to apply it.",
+        "state": "Synthesis",
+        "response": "Great. Let's test that: Pointing to a girl, Rohan (a boy) says, 'She is the daughter of the only son of my father's father.' How is the girl related to Rohan?"
+      },
+      {
+        "speaker": "student",
+        "text": "Rohan's father's father is his paternal grandfather. The only son of that grandfather is Rohan's father. The daughter of Rohan's father is Rohan's sister. So the girl is Rohan's sister."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student solved the transfer example correctly, showing solid mastery. Time to wrap up.",
+        "state": "Closing",
+        "response": "Perfect. You've got it! Ready to try another one?"
+      }
+    ]
+  },
+  {
+    "question_id": "phy_b08_01",
+    "domain": "physics",
+    "topic": "CBSE 9-12 - Ray optics (mirrors, lenses, total internal reflection)",
+    "tutor_persona": "high_socratic",
+    "student_persona": "struggling_learner",
+    "test_student": "one_repair",
+    "problem": "A student claims that a concave mirror and a convex lens always form real images, and that a ray of light travelling through glass will always refract out when it reaches an air boundary. Examine these claims using the following independent situations. First, an object is placed 10 cm in front of a concave mirror with focal length 15 cm. Second, the same object is placed 10 cm in front of a convex lens with focal length 15 cm. Use the Cartesian sign convention to determine the image position and nature in each case. Finally, a ray travelling inside glass of refractive index 1.5 strikes a glass-air boundary at 45° to the normal. Determine whether it refracts out or undergoes total internal reflection, and explain why.",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I'm pretty sure concave mirrors and convex lenses always make real images. And if light is in glass and hits air, it should just go out, right?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student states a common misconception that converging devices always produce real images and that light always refracts out of glass. I need to probe their understanding of sign conventions and the mirror formula to begin correcting this.",
+        "state": "Diagnosis",
+        "response": "Let's test that with the first case. For the concave mirror, what do you know about the sign convention for object distance and focal length?"
+      },
+      {
+        "speaker": "student",
+        "text": "I think object distance is negative because it's in front of the mirror, but I'm not sure about the focal length sign for a concave mirror."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly identifies u as negative but is uncertain about the focal length sign for a concave mirror. I'll guide them to recall that f is also negative for a concave mirror and have them set up the mirror formula.",
+        "state": "Support",
+        "response": "Right, object distance u is negative. For a concave mirror, the focal length is also negative. Can you write the mirror formula and plug in u = -10 cm and f = -15 cm?"
+      },
+      {
+        "speaker": "student",
+        "text": "Okay, 1/f = 1/v + 1/u. So 1/(-15) = 1/v + 1/(-10). That gives 1/v = 1/(-15) - 1/(-10) = -1/15 + 1/10 = (-2+3)/30 = 1/30. So v = 30 cm. But is that positive or negative? I think positive means real image in front?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student did the algebra correctly and got v = +30, but interprets a positive v as a real image in front of the mirror. I need to clarify the Cartesian sign convention: for mirrors, positive v means the image forms behind the mirror — virtual and erect.",
+        "state": "Support",
+        "response": "Good algebra. In the Cartesian sign convention, a positive v for a mirror means the image forms behind the mirror — virtual and erect. So the concave mirror gives a virtual image 30 cm behind it."
+      },
+      {
+        "speaker": "student",
+        "text": "Oh, I see. So the image is virtual, erect, and magnified. That contradicts my earlier thought."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student now understands the mirror case and recognizes the misconception. I'll move to the convex lens and ask about the focal length sign.",
+        "state": "Diagnosis",
+        "response": "Exactly. Now for the convex lens: object distance is still -10 cm. What's the sign of the focal length for a convex lens?"
+      },
+      {
+        "speaker": "student",
+        "text": "Convex lens converges, so focal length should be positive? Let me try: 1/f = 1/v - 1/u. With f = +15, u = -10. So 1/15 = 1/v - 1/(-10) = 1/v + 1/10. Then 1/v = 1/15 - 1/10 = (2-3)/30 = -1/30. So v = -30 cm. Negative v means virtual on same side as object?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly applies the lens formula with f = +15 and u = -10, obtaining v = -30 and interpreting negative v as a virtual image on the object side. I'll confirm this interpretation.",
+        "state": "Support",
+        "response": "Perfect. Negative v for a lens means the image is on the same side as the object — virtual, erect, and magnified three times."
+      },
+      {
+        "speaker": "student",
+        "text": "Great, both give virtual images when the object is inside the focal length."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has successfully worked through the mirror and lens parts. Now I need to address the total internal reflection question by asking what determines whether light refracts out or undergoes total internal reflection.",
+        "state": "Diagnosis",
+        "response": "Now the glass-air boundary. Light travels from glass (n=1.5) to air. What determines whether it refracts out or totally internally reflects?"
+      },
+      {
+        "speaker": "student",
+        "text": "I think it depends on the angle. There's a critical angle. If incidence angle is bigger than critical, total internal reflection happens. But I'm not sure how to find the critical angle."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student knows the concept of a critical angle but doesn't recall how to calculate it. I'll guide them to use sin C = n2/n1 with n1 = 1.5 (glass) and n2 = 1 (air).",
+        "state": "Support",
+        "response": "Right. The critical angle C satisfies sin C = n2/n1, where n1 is glass (1.5) and n2 is air (1). Can you compute C?"
+      },
+      {
+        "speaker": "student",
+        "text": "sin C = 1/1.5 = 2/3 ≈ 0.6667. So C ≈ 41.8°. The incidence angle is 45°, which is greater than 41.8°, so total internal reflection occurs."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has now solved all three parts correctly and reached the final answer. It's time to ask them to articulate the general principle that governs image nature for converging devices and the conditions for total internal reflection.",
+        "state": "Synthesis",
+        "response": "Excellent. You've worked through all three parts. Can you summarize in your own words the general rule that decides whether a converging mirror or lens forms a real or virtual image, and when total internal reflection happens?"
+      },
+      {
+        "speaker": "student",
+        "text": "Um, it's about where the object is relative to the focus, and for total internal reflection it's about the angle being bigger than some critical angle."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student's summary is on the right track but too vague. I need to prompt them to be more precise: specify that for converging mirrors/lenses, an object inside the focal length yields a virtual, erect, magnified image, and that total internal reflection requires light to go from denser to rarer medium with incidence angle exceeding the critical angle.",
+        "state": "Support",
+        "response": "That's the right direction. Let's make it more precise: for a converging mirror or lens, what specifically about the object position determines image nature? And for total internal reflection, what two conditions must be met?"
+      },
+      {
+        "speaker": "student",
+        "text": "If the object is placed between the focal point and the mirror/lens (inside focal length), the image is virtual, erect, and magnified. For total internal reflection, light must travel from a denser medium to a rarer medium, and the angle of incidence must exceed the critical angle."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has now articulated the core principle accurately. I'll pose the transfer example to verify mastery.",
+        "state": "Synthesis",
+        "response": "Perfect. Let's test that on a new case: A ray travelling inside glass of refractive index 1.5 strikes a glass-air boundary at 35° to the normal. Will it undergo total internal reflection or refract into the air?"
+      },
+      {
+        "speaker": "student",
+        "text": "The critical angle is still about 41.8°. Since 35° is less than 41.8°, the ray will refract into the air."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student correctly applied the critical angle to the new incidence angle and concluded refraction occurs. They have demonstrated solid understanding across the original problem and the transfer check.",
+        "state": "Closing",
+        "response": "Nice work! You've got a solid grasp of these concepts. Ready to try another problem?"
+      }
+    ]
+  }
+]

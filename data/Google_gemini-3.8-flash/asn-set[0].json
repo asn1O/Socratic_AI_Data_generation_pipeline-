@@ -1,0 +1,83 @@
+[
+  {
+    "question_id": "cs_b11_01",
+    "domain": "computer_science",
+    "topic": "OS - CPU scheduling algorithms (FCFS, SJF, Round Robin)",
+    "tutor_persona": "high_socratic",
+    "student_persona": "quick_learner",
+    "test_student": "clean_pass",
+    "problem": "A CPU must schedule three processes with the following arrival times and CPU burst times: P1 arrives at 0 ms and requires 5 ms, P2 arrives at 1 ms and requires 3 ms, and P3 arrives at 2 ms and requires 1 ms. Compare FCFS, non-preemptive SJF, and Round Robin with a time quantum of 2 ms. For Round Robin, assume that processes arriving exactly when a time quantum expires are added to the ready queue before the expired process is requeued. Calculate the average waiting time under each algorithm. Which algorithm performs best for this workload, and why might that algorithm not be ideal for every operating system workload?",
+    "conversation": [
+      {
+        "speaker": "student",
+        "text": "I'm working through this scheduling comparison for P1 (burst 5, arrives 0), P2 (burst 3, arrives 1), and P3 (burst 1, arrives 2). For FCFS, it seems straightforward since they run in arrival order: P1 from 0 to 5, P2 from 5 to 8, and P3 from 8 to 9. But before averaging, how exactly do we define each process's waiting time here?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has correctly determined the execution timeline for FCFS but needs to solidify the formula for waiting time. Asking an open-ended question about how arrival and start times interact will help them establish the definition themselves, calling for Diagnosis.",
+        "state": "Diagnosis",
+        "response": "Think about the total time a process spends sitting in the ready queue before it finishes. How does the time it spent waiting relate to when it arrived versus when it actually ran?"
+      },
+      {
+        "speaker": "student",
+        "text": "Right, waiting time is just the start time minus the arrival time if it doesn't get interrupted. So for P1, it arrived at 0 and started at 0, so wait time is 0 ms. P2 arrived at 1 and started at 5, so wait time is 4 ms. P3 arrived at 2 and started at 8, so wait time is 6 ms. That gives an average of (0 + 4 + 6) / 3 = 10/3 ms. Now for non-preemptive SJF, since P3 has the shortest burst of 1 ms, shouldn't it run first, or at least interrupt P1 when it arrives at 2 ms?"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student mastered FCFS but is conflating non-preemptive SJF with preemptive scheduling and overlooking what processes are present at time 0. Prompting them on the meaning of non-preemptive and the state of the queue at time 0 will guide them to self-correct, calling for Support.",
+        "state": "Support",
+        "response": "Keep two things in mind: what does 'non-preemptive' mean once a process starts executing, and which processes are actually in the ready queue at time 0?"
+      },
+      {
+        "speaker": "student",
+        "text": "Ah, of course! Non-preemptive means once the CPU is allocated, it can't be taken away until the burst finishes. And at time 0, only P1 has arrived, so P1 must run from 0 to 5 ms. By time 5, both P2 (burst 3) and P3 (burst 1) are ready. Since P3 is shorter, P3 runs from 5 to 6 ms, and then P2 runs from 6 to 9 ms. For waiting times: P1 waited 0 - 0 = 0 ms, P3 waited 5 - 2 = 3 ms, and P2 waited 6 - 1 = 5 ms. So the average waiting time is (0 + 3 + 5) / 3 = 8/3 ms!"
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has self-corrected and correctly worked through the non-preemptive SJF timeline and waiting times. The next logical step is to guide them into tracing Round Robin with the given tie-breaker constraint, calling for Support.",
+        "state": "Support",
+        "response": "Spot on with SJF. Now let's tackle Round Robin with a 2 ms time quantum. How does the ready queue look over time, especially when P1's first time slice expires at 2 ms?"
+      },
+      {
+        "speaker": "student",
+        "text": "At t=0, P1 starts running. At t=1, P2 arrives and enters the queue. At t=2, P1's 2 ms slice expires, and P3 arrives at that exact moment. The rule says new arrivals get queued before the expired process, so P3 joins first, then P1 is requeued. That makes the queue [P2, P3, P1]. Then P2 runs from 2 to 4 ms (1 ms left), making the queue [P3, P1, P2]. Then P3 runs from 4 to 5 ms and finishes! Next, P1 runs from 5 to 7 ms (1 ms left), queue becomes [P2, P1]. P2 runs from 7 to 8 ms and finishes. Finally, P1 runs from 8 to 9 ms and finishes. So completion times are P3 at 5 ms, P2 at 8 ms, and P1 at 9 ms."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student traced the Round Robin queue and execution intervals accurately, including completion times. Now they need to calculate waiting times for preempted processes and compare the results, calling for Support.",
+        "state": "Support",
+        "response": "Nicely traced. How do you determine the waiting times from those completion times when processes run across multiple slices, and what does that yield for the average?"
+      },
+      {
+        "speaker": "student",
+        "text": "We can use waiting time = completion time − arrival time − burst time. For P1: 9 − 0 − 5 = 4 ms. For P2: 8 − 1 − 3 = 4 ms. For P3: 5 − 2 − 1 = 2 ms. The average is (4 + 4 + 2) / 3 = 10/3 ms. Comparing all three: SJF gives 8/3 ms, while FCFS and Round Robin both give 10/3 ms, so SJF performs best here. But SJF isn't ideal for every workload because long processes can starve if shorter ones keep arriving, and you don't always know burst times in advance. Round Robin is much better for interactive environments where responsiveness and fairness matter."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student has successfully answered all parts of the original problem with accurate math and clear reasoning. It is time to have them articulate the overarching principle in their own words, calling for Synthesis.",
+        "state": "Synthesis",
+        "response": "That is a comprehensive comparison. Stepping back, how would you summarize the fundamental trade-offs an operating system must balance when choosing a scheduling algorithm?"
+      },
+      {
+        "speaker": "student",
+        "text": "The core trade-off is between minimizing overall waiting time and ensuring fairness and responsiveness. Algorithms like SJF prioritize shorter tasks to minimize average waiting time, but they risk starving longer jobs and require knowing future burst times. Meanwhile, algorithms like Round Robin trade off optimal waiting times to guarantee that every process gets regular access to the CPU, which is crucial for interactive systems."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student clearly articulated the core scheduling principle. To verify real mastery before wrapping up, pose the transfer example, calling for Synthesis.",
+        "state": "Synthesis",
+        "response": "You captured that trade-off perfectly. Let's test this with a fresh scenario: Three processes arrive simultaneously with CPU burst times of 4 ms, 1 ms, and 2 ms. Under non-preemptive SJF, determine their execution order and the average waiting time."
+      },
+      {
+        "speaker": "student",
+        "text": "Since they all arrive at time 0, non-preemptive SJF simply runs them in increasing order of burst time: the 1 ms process runs from 0 to 1 ms, the 2 ms process runs from 1 to 3 ms, and the 4 ms process runs from 3 to 7 ms. The waiting times are 0 ms, 1 ms, and 3 ms, respectively. That gives an average waiting time of (0 + 1 + 3) / 3 = 4/3 ms, or about 1.33 ms."
+      },
+      {
+        "speaker": "tutor",
+        "reasoning": "The student solved the transfer problem accurately and demonstrated complete mastery across all concepts. It is time to conclude the session warmly, calling for Closing.",
+        "state": "Closing",
+        "response": "Spot on! You have a solid grasp of both the mechanics and the design trade-offs behind these scheduling algorithms. Great work today!"
+      }
+    ]
+  }
+]
